@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>홍백 페어홈 — 나의 파스텔 우주</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="font-chosun">
+
+  <!-- 배경 레이어 & 별가루 -->
+  <div id="customBgLayer"></div>
+  <div id="customBgOverlay"></div>
+  <canvas id="stardustCanvas"></canvas>
+
+  <div class="app-shell">
+    <!-- 왼쪽 투명 세로 메뉴 -->
+    <aside class="sidebar" id="sidebarNav" aria-label="메뉴"></aside>
+
+    <!-- 메인 컨텐츠 카드 -->
+    <main class="main-card">
+      <header class="site-header" id="siteHeader"></header>
+      <div id="viewRoot"></div>
+    </main>
+  </div>
+
+  <!-- 공통 모달 -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-box" id="modalBox"></div>
+  </div>
+
+  <!-- 왼쪽 메뉴 우클릭 아이콘 변경용 -->
+  <input type="file" id="quickIconInput" accept="image/*" style="display:none" />
+
+  <!-- 알림 토스트 -->
+  <div class="toast" id="toastEl"></div>
+
+  <!-- 기능별 스크립트 (순서 유지) -->
+  <script src="js/storage.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/myroom.js"></script>
+  <script src="js/home.js"></script>
+  <script src="js/profile.js"></script>
+  <script src="js/chat.js"></script>
+  <script src="js/au.js"></script>
+  <script src="js/timeline.js"></script>
+  <script src="js/rp.js"></script>
+  <script src="js/ssul.js"></script>
+  <script src="js/gallery.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
