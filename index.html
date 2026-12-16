@@ -68,3 +68,73 @@
   <script src="js/app.js"></script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>홍백 페어홈 — 나의 파스텔 우주</title>
+  <link id="dynamicFavicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌌</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Noto+Sans+KR:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="font-chosun">
+
+  <!-- 배경 이미지 & 별가루 -->
+  <div id="customBgLayer"></div>
+  <div id="customBgOverlay"></div>
+  <canvas id="stardustCanvas"></canvas>
+
+  <!-- 탭 이동해도 끊기지 않는 BGM 재생 엔진 -->
+  <div id="bgmEngineHost" aria-hidden="true"></div>
+
+  <!-- 2인 오너 로그인 화면 오버레이 -->
+  <div id="loginOverlay" class="login-overlay"></div>
+
+  <div class="app-shell">
+    <!-- 왼쪽 투명 세로 메뉴 (최상단 홈 로고 포함) -->
+    <aside class="sidebar" id="sidebarNav" aria-label="메뉴"></aside>
+
+    <!-- 메인 영역 (홈에서는 네모 테두리 없는 자연스러운 투명 위젯 배치) -->
+    <main class="main-card" id="mainCard">
+      <header class="site-header" id="siteHeader"></header>
+      <div id="viewRoot"></div>
+    </main>
+  </div>
+
+  <!-- 공통 모달 -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-box" id="modalBox"></div>
+  </div>
+
+  <!-- 메뉴 아이콘 / 로고 우클릭 빠른 변경용 -->
+  <input type="file" id="quickIconInput" accept="image/*" style="display:none" />
+
+  <!-- 알림 토스트 -->
+  <div class="toast" id="toastEl"></div>
+
+  <!-- 기능별 스크립트 (순서 유지) -->
+  <script src="js/storage.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/bgm.js"></script>
+  <script src="js/clicker.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/myroom.js"></script>
+  <script src="js/calendar.js"></script>
+  <script src="js/home.js"></script>
+  <script src="js/profile.js"></script>
+  <script src="js/chat.js"></script>
+  <script src="js/au.js"></script>
+  <script src="js/timeline.js"></script>
+  <script src="js/todo.js"></script>
+  <script src="js/coc.js"></script>
+  <script src="js/rp.js"></script>
+  <script src="js/ssul.js"></script>
+  <script src="js/gallery.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
