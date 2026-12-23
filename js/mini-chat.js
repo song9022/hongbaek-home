@@ -16,6 +16,7 @@ function buildMiniChat(box) {
     <section class="mini-chat-panel" aria-label="미니 톡" hidden>
       <header class="mini-chat-head">
         <select aria-label="대화방 고르기" onchange="switchMiniChatRoom(this.value)"></select>
+        <button type="button" class="mini-chat-other" onclick="openOtherUnread()" title="다른 대화방의 새 톡 보기" hidden></button>
         <button type="button" onclick="goTab('chat')">크게 보기</button>
         <button type="button" onclick="toggleMiniChat(false)" aria-label="미니 톡 접기">✕</button>
       </header>
@@ -49,22 +50,22 @@ function renderMiniChat(toBottom = false) {
   panel.hidden = !miniChatOpen;
   box.querySelector('.mini-chat-toggle').hidden = miniChatOpen;
 
-  if (!miniChatOpen) {
-    const unread = getUnreadChats().reduce((n, x) => n + x.msgs.length, 0);
-    const badge = box.querySelector('.mini-chat-badge');
-    badge.hidden = !unread;
-    badge.textContent = unread > 99 ? '99+' : unread;
-    return;
-  }
-
+  // 접혀 있으면 전체, 열려 있으면 보고 있지 않은 다른 방의 새 톡 개수를 보여 준다
   const room = getActiveRoom();
+  const unread = new Map(getUnreadChats().filter(x => !miniChatOpen || x.room !== room).map(x => [x.room.id, x.msgs.length]));
+  const total = [...unread.values()].reduce((a, b) => a + b, 0);
+  const badge = box.querySelector(miniChatOpen ? '.mini-chat-other' : '.mini-chat-badge');
+  badge.hidden = !total;
+  badge.textContent = total > 99 ? '99+' : total;
+  if (!miniChatOpen) return;
+
   const setHtml = (sel, html) => {
     const el = box.querySelector(sel);
     if (el._html === html) return false;
     el.innerHTML = el._html = html;
     return true;
   };
-  setHtml('.mini-chat-head select', state.chatRooms.map(r => `<option value="${r.id}">${esc(r.title)}</option>`).join(''));
+  setHtml('.mini-chat-head select', state.chatRooms.map(r => `<option value="${r.id}">${esc(r.title)}${unread.has(r.id) ? ` (${unread.get(r.id)})` : ''}</option>`).join(''));
   box.querySelector('.mini-chat-head select').value = room?.id || '';
   setHtml('.mini-chat-speakers', [...state.pair.chars.slice(0, 2), { id: 'narration', name: '나레이션' }].map(c => `
     <button type="button" class="${chatSpeakerId === c.id ? 'active' : ''}" onclick="setMiniChatSpeaker('${c.id}')">${esc(c.name)}</button>
@@ -97,6 +98,11 @@ window.toggleMiniChat = (open) => {
   }
   renderAll();
   if (open) document.getElementById('miniChatInput').focus();
+};
+
+window.openOtherUnread = () => {
+  const other = getUnreadChats().find(x => x.room.id !== currentRoomId);
+  if (other) switchMiniChatRoom(other.room.id);
 };
 
 window.switchMiniChatRoom = (id) => {

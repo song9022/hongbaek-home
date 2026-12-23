@@ -1,5 +1,5 @@
 /* ==========================================================================
-   실시간 톡 새 메시지 알림 (메인홈 카드 · 읽은 위치는 오너별로 서버에 저장)
+   실시간 톡 안 읽은 메시지 계산 (읽은 위치는 오너별로 서버에 저장)
    ========================================================================== */
 const lastChatMsgId = room => room.messages?.at(-1)?.id || '';
 
@@ -45,33 +45,3 @@ document.addEventListener('visibilitychange', () => {
   markVisibleChatRead();
   if (currentTab === 'home' && document.visibilityState === 'visible' && isMiniChatOpen()) renderAll();
 });
-
-function renderChatNotice() {
-  return getUnreadChats().map(({ room, msgs }) => {
-    const m = msgs[msgs.length - 1];
-    const ch = state.pair.chars.find(x => x.id === m.speakerId);
-    const name = ch?.name || m.speakerName || '▶';
-    return `
-      <div class="chat-notice" role="status">
-        <button type="button" class="chat-notice-main" onclick="openUnreadChat('${room.id}')">
-          <span class="msg-avatar">${ch?.avatar ? `<img src="${ch.avatar}" alt="" />` : esc(name.slice(0, 1))}</span>
-          <span class="chat-notice-body">
-            <span class="chat-notice-head">💬 새 톡 <b>${msgs.length}</b>개 · ${esc(room.title)}</span>
-            <span class="chat-notice-text"><strong>${esc(name)}</strong> ${esc(m.text || (m.image ? '(사진)' : ''))}</span>
-          </span>
-          <span class="chat-notice-time">${esc((m.createdAt || '').slice(5))}</span>
-        </button>
-        <button type="button" class="btn btn-sm" onclick="dismissUnreadChat('${room.id}')">읽음</button>
-      </div>`;
-  }).join('');
-}
-
-window.openUnreadChat = (id) => {
-  currentRoomId = id;
-  goTab('chat');
-};
-
-window.dismissUnreadChat = (id) => {
-  markChatRead(state.chatRooms.find(r => r.id === id));
-  renderAll();
-};
