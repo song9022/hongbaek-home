@@ -260,6 +260,7 @@ function renderSidebar() {
       e.stopPropagation();
       leaveRpPage();
       currentTab = btn.dataset.id;
+      if (isPhoneLayout()) openFolderId = null; // 휴대폰에서는 고르면 메뉴를 접는다
       renderAll();
     });
     btn.addEventListener('contextmenu', (e) => {

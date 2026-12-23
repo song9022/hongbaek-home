@@ -97,7 +97,8 @@ window.toggleMiniChat = (open) => {
     if (unread.length && !unread.some(x => x.room.id === currentRoomId)) currentRoomId = unread[0].room.id;
   }
   renderAll();
-  if (open) document.getElementById('miniChatInput').focus();
+  // 휴대폰에서는 키보드가 대화를 가리지 않도록 입력창을 누를 때만 띄운다
+  if (open && !isTouchDevice()) document.getElementById('miniChatInput').focus();
 };
 
 window.openOtherUnread = () => {

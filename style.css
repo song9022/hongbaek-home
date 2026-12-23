@@ -2603,3 +2603,145 @@ TRPG 로그 티켓 목록 (절취선 양 끝의 홈과 옆면 톱니는 마스�
 .rp-lock { display: flex; flex-direction: column; gap: 12px; max-width: 320px; margin: 40px auto; text-align: center; }
 @media (max-width: 560px) { .rp-page-title h2 { font-size: 1.3rem; } }
 @media (prefers-reduced-motion: reduce) { .rp-page { animation: none; } }
+
+.myroom-edit-layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(270px, 1fr); gap: 18px; align-items: start; }
+.myroom-fit { overflow: hidden; border-radius: 16px; }
+.myroom-stage { transform-origin: 0 0; }
+#myroomHomeStage { touch-action: auto; }
+.free-clicker-layer { display: contents; }
+
+/* ==========================================================================
+휴대폰 화면
+   ========================================================================== */
+@media (max-width: 960px) {
+  .home-board-layout, .coc-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 860px) {
+  /* body가 따로 스크롤 영역이 되면 상단 메뉴가 고정되지 않는다 */
+  body { overflow-x: clip; }
+  .app-shell { align-items: stretch; gap: 12px; padding: 0 10px 96px; }
+  .main-card { flex: none; width: 100%; min-width: 0; min-height: calc(100vh - 190px); padding: 14px 14px 26px; border-radius: 22px; }
+  body.is-home .main-card { padding: 2px 4px 20px !important; }
+
+  /* 상단 메뉴: 스크롤해도 위에 남고, 폴더를 열면 아래 줄에 이름과 함께 펼쳐진다 */
+  .sidebar { --nav-folder-size: 36px; --nav-item-size: 32px; position: sticky; top: 0; flex-flow: row wrap; align-items: center; justify-content: space-between; gap: 2px 4px; width: auto; margin: 0 -10px; padding: 6px 12px; background: var(--card-bg-strong); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 4px 18px rgba(124, 108, 192, 0.12); }
+  .nav-logo-btn, #sidebarLogoBtn { width: 52px; height: 52px; font-size: 34px; }
+  .nav-folder-group { display: contents !important; }
+  .nav-folder-btn, .sidebar > .nav-btn { flex: 1 1 0; min-width: 0; width: auto; height: 58px; padding: 2px 0; margin: 0 !important; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+  .sidebar > .nav-btn { --nav-item-size: 27px; }
+  .nav-folder-btn > *, .sidebar > .nav-btn > * { flex-shrink: 0; }
+  .nav-folder-btn[aria-expanded="true"] { background: var(--accent-soft) !important; border-radius: 14px; }
+  .nav-folder-group .nav-folder-btn::after, .sidebar > .nav-btn::after, .nav-folder-items .nav-btn::after { display: block; content: attr(data-tooltip); position: static; transform: none !important; opacity: 1 !important; max-width: 100%; padding: 0; background: none; box-shadow: none; color: var(--text-sub); font-family: var(--font-ui); font-size: 11px; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sidebar .nav-btn::before { display: none; }
+  .nav-folder-group.is-open .nav-folder-items, .nav-folder-group.is-open:hover .nav-folder-items { order: 9; flex: 0 0 100%; display: grid !important; grid-template-columns: repeat(auto-fit, minmax(78px, 1fr)); gap: 4px !important; margin: 4px 0 2px !important; padding: 6px !important; border-radius: 16px; background: var(--accent-soft) !important; }
+  .nav-folder-items .nav-btn { width: 100%; min-width: 0; height: 62px; display: flex; flex-direction: column; gap: 4px; border-radius: 12px; }
+  .nav-folder-items .nav-btn.active { background: var(--card-bg-strong) !important; }
+
+  /* 머리글: 홈이 아닌 화면에서는 한 줄로 줄인다 */
+  .site-header { padding: 6px 4px 12px; margin-bottom: 6px; gap: 10px; }
+  .site-title { font-size: 1.25rem; }
+  body:not(.is-home) .site-header { flex-wrap: nowrap; }
+  body:not(.is-home) .site-brand { min-width: 0; }
+  body:not(.is-home) .site-title { font-size: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  body:not(.is-home) .site-brand > div { min-width: 0; }
+  body:not(.is-home) .header-right-bar { flex-shrink: 0; }
+  body:not(.is-home) .site-subtitle, body:not(.is-home) .header-right-bar > :not(.owner-badge-btn) { display: none; }
+
+  /* 손가락으로 누르기 좋은 크기 */
+  .btn-sm { min-height: 36px; min-width: 36px; padding: 7px 12px !important; font-size: 0.8rem !important; }
+  .speaker-chip, .shift-filter-btn, .shift-owner-chip, .gallery-tags button, .coc-skill-btn, .mini-chat-speakers button { min-height: 36px; }
+  .coc-skill-btn { padding: 6px 11px; font-size: 0.8rem; }
+  .shift-pick-btn, .myroom-layer-btn { min-height: 36px; min-width: 36px; }
+  .ticket-delete { min-height: 34px; }
+  input[type="checkbox"] { min-width: 20px; min-height: 20px; }
+  /* 16px보다 작으면 아이폰이 입력할 때 화면을 멋대로 확대한다 */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select { font-size: 16px !important; }
+
+  /* 홈 */
+  .home-canvas-area { min-height: 0; padding: 0; gap: 22px; }
+  .home-right-rail { gap: 14px; }
+  .home-right-rail > .borderless-widget { padding: 16px; border-radius: 20px; background: var(--card-bg); }
+  .polaroid-showcase { padding: 16px 6px 12px; }
+  .polaroid-card.is-side { display: none; }
+  .polaroid-card.is-main { width: 100%; max-width: 420px; padding: 12px 12px 10px; }
+  .polaroid-nav-bar { gap: 2px; }
+  .polaroid-arrow-btn { width: 44px; height: 40px; font-size: 1.05rem; }
+  .polaroid-dots { gap: 0; flex-wrap: wrap; justify-content: center; }
+  .polaroid-dot, .polaroid-dot.active { width: 20px; height: 32px; background: radial-gradient(circle, #cfc8e6 3.5px, transparent 4.5px); }
+  .polaroid-dot.active { background-image: radial-gradient(circle, #3d3852 4.5px, transparent 5.5px); }
+  .rail-cal-day { height: 40px; font-size: 0.86rem; }
+  .rail-bgm-play { width: 46px; height: 46px; font-size: 1.05rem; }
+  .home-right-rail input[type="range"] { width: 130px !important; height: 32px; }
+  .bgm-track-list { max-height: 190px; }
+  .bgm-track-item { padding: 11px 12px; font-size: 0.84rem; }
+  /* 클리커는 사진을 가리지 않도록 방 아래에 나란히 둔다 */
+  .free-clicker-layer { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 22px; }
+  .free-clicker-node { position: relative; left: auto !important; top: auto !important; touch-action: manipulation; }
+  .free-clicker-drag-bar { cursor: default; }
+  .free-clicker-drag-bar button { display: none; }
+
+  /* 방 꾸미기 */
+  .myroom-edit-layout { grid-template-columns: minmax(0, 1fr); }
+  .myroom-layer-btn { white-space: nowrap; }
+  #myroomEditorStage { touch-action: pan-y; }
+  #myroomEditorStage .myroom-stage-item { touch-action: none; }
+  .myroom-resize-handle { width: 46px; height: 46px; right: -23px; bottom: -23px; border-width: 5px; }
+
+  /* 실시간 톡 */
+  .chat-layout { grid-template-columns: minmax(0, 1fr); gap: 10px; min-height: 0; }
+  .chat-rooms { flex-direction: row; align-items: center; padding: 6px; overflow-x: auto; }
+  .chat-rooms > :first-child:not(.room-item) { display: none; }
+  .room-item { flex-shrink: 0; max-width: 210px; min-height: 38px; }
+  .chat-topbar { padding: 10px 12px; }
+  .chat-topbar > :not(.chat-title) { display: none; }
+  .chat-main { min-height: 0; }
+  .chat-messages { flex: none; height: 50vh; height: 50dvh; max-height: none; padding: 12px; }
+  .chat-composer { padding: 10px; }
+  .msg-bubble-row { max-width: 92%; gap: 7px; align-items: flex-start; }
+  .msg-avatar { width: 32px; height: 32px; }
+  .msg-img { max-width: min(220px, 100%); }
+  .mini-chat { right: 14px; bottom: 14px; }
+  .mini-chat-panel { width: calc(100vw - 28px); height: min(480px, 70vh); height: min(480px, 70dvh); }
+  .mini-chat-head button { min-height: 36px; min-width: 36px; }
+  .mini-chat-row textarea, .mini-chat-row > button { height: 42px; }
+
+  /* To-do 표를 카드로 */
+  .todo-table-wrap { padding: 0; background: none; box-shadow: none; overflow: visible; }
+  .todo-table, .todo-table tbody { display: block; }
+  .todo-table thead { display: none; }
+  .todo-table tr { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto auto; grid-template-areas: "check title title no" "check cast date date" "check link manage manage"; gap: 6px 8px; margin-bottom: 10px; padding: 14px; border-radius: 18px; background: var(--widget-bg); box-shadow: var(--shadow-soft); }
+  .todo-table td { padding: 0; border: none; }
+  .todo-table td:nth-child(1) { grid-area: no; }
+  .todo-table td:nth-child(2) { grid-area: check; }
+  .todo-table td:nth-child(3) { grid-area: title; word-break: break-word; }
+  .todo-table td:nth-child(4) { grid-area: cast; }
+  .todo-table td:nth-child(5) { grid-area: link; align-self: end; }
+  .todo-table td:nth-child(5) > span { display: none; }
+  .todo-table td:nth-child(6) { grid-area: date; text-align: right; }
+  .todo-table td:nth-child(7) { grid-area: manage; }
+
+  /* 캘린더: 달력을 먼저, 도장·추천은 아래 */
+  .shift-cal-wrap > .shift-cal-dow-row { order: 1; margin-bottom: -8px; }
+  .shift-cal-wrap > .full-cal-grid { order: 2; gap: 4px; }
+  .shift-cal-wrap > .shift-stamp-bar { order: 3; padding: 14px; }
+  .shift-cal-wrap > .shift-match-panel { order: 4; padding: 14px; }
+  .shift-stamp-divider { display: none; }
+  .shift-cal-cell { min-height: 70px; }
+
+  /* CoC: 대화와 주사위가 먼저, 시트는 아래 */
+  .coc-stage { order: -1; min-height: 0; }
+  .coc-log-feed { flex: none; height: 46vh; height: 46dvh; max-height: none; }
+
+  /* 창 */
+  .modal-backdrop { padding: 10px; }
+  .modal-box { max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); padding: 18px 16px; border-radius: 20px; }
+  .timeline-item img { max-width: 100% !important; }
+  .toast { left: 14px; right: 14px; bottom: 84px; text-align: center; border-radius: 16px; }
+}
+/* 마우스를 올릴 수 없는 기기 */
+@media (hover: none) {
+  .polaroid-actions { opacity: 1; }
+  .polaroid-mini-btn { padding: 9px 11px; font-size: 0.82rem; }
+  .msg-actions { display: none; }
+  .is-tapped .msg-actions { display: flex; opacity: 1; }
+}

@@ -64,7 +64,7 @@ function buildMyroomStageHTML(isEditor = false) {
     const heightPx = Math.max(24, Math.round(Number(item.height || 110) * scale));
 
     const resizeHandleHtml = isSelected
-      ? `<div class="myroom-resize-handle" title="드래그해서 크기 조절" onmousedown="startStageItemResize(event, ${idx})"></div>`
+      ? `<div class="myroom-resize-handle" title="드래그해서 크기 조절" onpointerdown="startStageItemResize(event, ${idx})"></div>`
       : '';
 
     return `
@@ -83,7 +83,7 @@ function buildMyroomStageHTML(isEditor = false) {
           cursor:${isEditor ? 'grab' : 'default'};
           user-select:none;
         "
-        ${isEditor ? `onmousedown="startStageItemDrag(event, ${idx})"` : ''}
+        ${isEditor ? `onpointerdown="startStageItemDrag(event, ${idx})"` : ''}
       >
         ${contentHtml}
         ${resizeHandleHtml}
@@ -92,6 +92,7 @@ function buildMyroomStageHTML(isEditor = false) {
   }).join('');
 
   return `
+    <div class="myroom-fit">
     <div
       class="myroom-stage"
       id="${isEditor ? 'myroomEditorStage' : 'myroomHomeStage'}"
@@ -100,8 +101,48 @@ function buildMyroomStageHTML(isEditor = false) {
     >
       ${layerNodes}
     </div>
+    </div>
   `;
 }
+
+/* 방은 PC 크기의 px 좌표로 꾸며져 있으므로, 좁은 화면에서는 방 전체를 그대로 축소해 보여 준다 */
+const MYROOM_BASE_WIDTH = 760;
+
+function fitMyroomStages() {
+  document.querySelectorAll('.myroom-fit').forEach((fit) => {
+    const stage = fit.firstElementChild;
+    const width = fit.clientWidth;
+    const small = width > 0 && width < 640;
+    if (!small) {
+      if (fit.style.height) {
+        fit.style.height = '';
+        Object.assign(stage.style, { width: '', height: '', transform: '' });
+      }
+      return;
+    }
+    // 배치된 이미지가 모두 들어오는 크기를 기준으로 줄인다
+    let right = 0;
+    let bottom = 0;
+    for (const item of getMyroomItems()) {
+      const scale = Number(item.scale ?? 1);
+      right = Math.max(right, Number(item.x ?? 80) + Number(item.width || 110) * scale);
+      bottom = Math.max(bottom, Number(item.y ?? 80) + Number(item.height || 110) * scale);
+    }
+    const w = Math.min(1100, Math.max(MYROOM_BASE_WIDTH, right));
+    const h = Math.min(w, Math.max(w * 9 / 16, 420, bottom));
+    const zoom = width / w;
+    Object.assign(stage.style, { width: `${w}px`, height: `${h}px`, transform: `scale(${zoom})` });
+    fit.style.height = `${h * zoom}px`;
+  });
+}
+
+// 화면에 실제로 보이는 방의 축소 비율 (손가락·마우스 이동 거리를 방 좌표로 바꿀 때 쓴다)
+function getMyroomStageZoom() {
+  const stage = document.getElementById('myroomEditorStage');
+  return stage?.offsetWidth ? stage.getBoundingClientRect().width / stage.offsetWidth : 1;
+}
+
+window.addEventListener('resize', fitMyroomStages);
 
 // 선택된 이미지 속성 조절 패널 (퍼센티지 텍스트/슬라이더 크기, 회전, 좌표, 반전)
 function buildMyroomInspectorHTML() {
@@ -402,6 +443,7 @@ window.startStageItemResize = (e, idx) => {
   resizingStageItemIdx = idx;
   selectedMyroomItemId = String(item.id ?? idx);
 
+  const zoom = getMyroomStageZoom();
   const baseW = Number(item.width || 110);
   const baseH = Number(item.height || 110);
   const baseScale = Number(item.scale ?? 1);
@@ -421,8 +463,8 @@ window.startStageItemResize = (e, idx) => {
     const targetItem = getMyroomItems()[resizingStageItemIdx];
     if (!targetItem) return;
 
-    const dx = moveEvent.clientX - stageResizeStart.mouseX;
-    const dy = moveEvent.clientY - stageResizeStart.mouseY;
+    const dx = (moveEvent.clientX - stageResizeStart.mouseX) / zoom;
+    const dy = (moveEvent.clientY - stageResizeStart.mouseY) / zoom;
     const delta = Math.abs(dx) >= Math.abs(dy) ? dx : dy;
 
     const nextW = Math.max(28, stageResizeStart.curW + delta);
@@ -440,16 +482,18 @@ window.startStageItemResize = (e, idx) => {
   };
 
   const onMouseUp = async () => {
-    window.removeEventListener('mousemove', onMouseMove);
-    window.removeEventListener('mouseup', onMouseUp);
+    window.removeEventListener('pointermove', onMouseMove);
+    window.removeEventListener('pointerup', onMouseUp);
+    window.removeEventListener('pointercancel', onMouseUp);
     if (resizingStageItemIdx === null) return;
     resizingStageItemIdx = null;
     await saveState();
     renderAll();
   };
 
-  window.addEventListener('mousemove', onMouseMove);
-  window.addEventListener('mouseup', onMouseUp);
+  window.addEventListener('pointermove', onMouseMove);
+  window.addEventListener('pointerup', onMouseUp);
+  window.addEventListener('pointercancel', onMouseUp);
 };
 
 // 스테이지 위에서 아이템 좌표 드래그 이동
@@ -469,12 +513,13 @@ window.startStageItemDrag = (e, idx) => {
 
   const stageEl = document.getElementById('myroomEditorStage');
   const stageRect = stageEl ? stageEl.getBoundingClientRect() : { left: 0, top: 0 };
+  const zoom = getMyroomStageZoom();
   const curX = Number(item.x ?? 80);
   const curY = Number(item.y ?? 80);
 
   stageDragOffset = {
-    x: (e.clientX - stageRect.left) - curX,
-    y: (e.clientY - stageRect.top) - curY
+    x: (e.clientX - stageRect.left) / zoom - curX,
+    y: (e.clientY - stageRect.top) / zoom - curY
   };
 
   const onMouseMove = (moveEvent) => {
@@ -482,8 +527,8 @@ window.startStageItemDrag = (e, idx) => {
     const targetItem = getMyroomItems()[draggingStageItemIdx];
     if (!targetItem) return;
 
-    const nextX = Math.max(0, Math.round((moveEvent.clientX - stageRect.left) - stageDragOffset.x));
-    const nextY = Math.max(0, Math.round((moveEvent.clientY - stageRect.top) - stageDragOffset.y));
+    const nextX = Math.max(0, Math.round((moveEvent.clientX - stageRect.left) / zoom - stageDragOffset.x));
+    const nextY = Math.max(0, Math.round((moveEvent.clientY - stageRect.top) / zoom - stageDragOffset.y));
     targetItem.x = nextX;
     targetItem.y = nextY;
 
@@ -495,16 +540,18 @@ window.startStageItemDrag = (e, idx) => {
   };
 
   const onMouseUp = async () => {
-    window.removeEventListener('mousemove', onMouseMove);
-    window.removeEventListener('mouseup', onMouseUp);
+    window.removeEventListener('pointermove', onMouseMove);
+    window.removeEventListener('pointerup', onMouseUp);
+    window.removeEventListener('pointercancel', onMouseUp);
     if (draggingStageItemIdx === null) return;
     draggingStageItemIdx = null;
     await saveState();
     renderAll();
   };
 
-  window.addEventListener('mousemove', onMouseMove);
-  window.addEventListener('mouseup', onMouseUp);
+  window.addEventListener('pointermove', onMouseMove);
+  window.addEventListener('pointerup', onMouseUp);
+  window.addEventListener('pointercancel', onMouseUp);
 };
 
 window.selectMyroomLayer = (id) => {
@@ -559,7 +606,7 @@ window.addMyroomImageLayer = async (input) => {
 // 방꾸미기 탭 메인 렌더링
 function renderMyroom(root) {
   root.innerHTML = `
-    <div style="display:grid;grid-template-columns:minmax(0, 1.7fr) minmax(270px, 1fr);gap:18px;align-items:start;">
+    <div class="myroom-edit-layout">
       <div>
         ${buildMyroomStageHTML(true)}
       </div>

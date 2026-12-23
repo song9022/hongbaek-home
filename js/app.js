@@ -31,6 +31,7 @@ function renderAll() {
   };
 
   (viewMap[currentTab] || renderHome)(root);
+  fitMyroomStages();
   renderMiniChat();
 }
 

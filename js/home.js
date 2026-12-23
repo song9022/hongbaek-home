@@ -17,7 +17,7 @@ function renderRailCalendar() {
     cells += `<div class="rail-cal-day" style="opacity:0.22;cursor:default;"></div>`;
   }
   for (let d = 1; d <= lastDate; d++) {
-    const ymd = toYMD(y, m, d);
+    const ymd = toYMD(y, m + 1, d);
     const hasEv = getEventsForDate(ymd).length > 0;
     const isToday = ymd === today;
     const isSel = ymd === calSelectedDate;
@@ -42,8 +42,8 @@ function renderRailCalendar() {
       <div class="rail-cal-month">
         <span>${monthNames[m]} ${y}</span>
         <div class="btn-row" style="gap:4px;">
-          <button class="btn btn-sm" style="padding:1px 6px;" onclick="shiftCalMonth(-1)">‹</button>
-          <button class="btn btn-sm" style="padding:1px 6px;" onclick="shiftCalMonth(1)">›</button>
+          <button class="btn btn-sm" style="padding:1px 6px;" onclick="stepMiniCal(-1)">‹</button>
+          <button class="btn btn-sm" style="padding:1px 6px;" onclick="stepMiniCal(1)">›</button>
         </div>
       </div>
       <div class="rail-cal-grid">${cells}</div>
@@ -51,7 +51,7 @@ function renderRailCalendar() {
       <div style="margin-top:10px;padding-top:8px;font-family:var(--font-ui);font-size:0.75rem;">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
           <span style="color:var(--text-sub);font-weight:600;">${esc(calSelectedDate)}</span>
-          <button class="btn btn-sm" style="padding:1px 6px;font-size:0.68rem;" onclick="openCalendarEventModal(null, '${calSelectedDate}')">+ 추가</button>
+          <button class="btn btn-sm" style="padding:1px 6px;font-size:0.68rem;" onclick="openShiftEventModal('${calSelectedDate}')">+ 추가</button>
         </div>
         ${dayEvs.length
           ? dayEvs.map(ev => `
@@ -66,6 +66,18 @@ function renderRailCalendar() {
     </div>
   `;
 }
+
+window.stepMiniCal = (delta) => {
+  const d = new Date(calViewYear, calViewMonth + delta, 1);
+  calViewYear = d.getFullYear();
+  calViewMonth = d.getMonth();
+  renderAll();
+};
+
+window.selectMiniCalDate = (ymd) => {
+  calSelectedDate = ymd;
+  renderAll();
+};
 
 function renderRailBgm() {
   const bgm = ensureBgmState();

@@ -61,7 +61,7 @@ function renderFreeClickers() {
   const list = (state.clickers || []).filter(c => c.enabled !== false);
   if (!list.length) return '';
 
-  return list.map((c, idx) => {
+  return `<div class="free-clicker-layer">${list.map((c, idx) => {
     const x = typeof c.x === 'number' ? c.x : (10 + idx * 16);
     const y = typeof c.y === 'number' ? c.y : 72;
     const size = typeof c.size === 'number' ? c.size : 104;
@@ -100,7 +100,7 @@ function renderFreeClickers() {
         </div>
       </div>
     `;
-  }).join('');
+  }).join('')}</div>`;
 }
 
 function bindClickerEvents() {
