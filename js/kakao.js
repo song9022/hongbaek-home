@@ -140,6 +140,19 @@ let kakaoDraft = null; // 가져오기 창에서 읽어 둔 대화
 const kakaoDate = d => (d || '').replaceAll('-', '.');
 const findKakao = id => (state.kakaoLogs || []).find(x => x.id === id);
 
+// 카톡 이름에 연결된 오너의 닉네임 · 프로필 이미지 (연결 안 된 이름은 카톡 이름 그대로)
+function kakaoPeople(k) {
+  const people = {};
+  state.auth.owners.slice(0, 2).forEach((o, i) => {
+    const name = k.who?.[o.id];
+    if (!name) return;
+    const { charObj } = getOwnerWithChar(o.id);
+    const avatar = charObj?.avatar || '';
+    people[name] = { slot: i, nick: o.ownerName || name, color: charObj?.color || '', avatar: avatar.startsWith('pairblob:') ? '' : avatar };
+  });
+  return people;
+}
+
 function renderKakaoList() {
   const list = state.kakaoLogs || [];
   return `
@@ -151,7 +164,7 @@ function renderKakaoList() {
             <span>
               <strong>${esc(k.title)}</strong>
               <small>${kakaoDate(k.from)}${k.to !== k.from ? ` ~ ${kakaoDate(k.to)}` : ''} · 톡 ${(k.count || 0).toLocaleString()}개</small>
-              <small>${esc((k.names || []).join(', '))}</small>
+              <small>${esc((k.names || []).map(n => kakaoPeople(k)[n]?.nick || n).join(', '))}</small>
             </span>
           </button>
           <div class="btn-row">
@@ -365,13 +378,16 @@ function renderKakaoPage(root, k) {
     return;
   }
   const me = k.who?.[currentOwnerId] || '';
-  if (kakaoView?.src === k.data && kakaoView.me === me) return; // 읽던 위치를 그대로 둔다
+  const people = kakaoPeople(k);
+  const look = JSON.stringify(people);
+  if (kakaoView?.src === k.data && kakaoView.me === me && kakaoView.look === look) return; // 읽던 위치를 그대로 둔다
   const keep = kakaoView ? topKakaoIndex() : Number(localStorage.getItem(`pairhome_kakao_pos_${k.id}`)) || 0;
-  const colors = {};
-  state.auth.owners.slice(0, 2).forEach((o) => {
-    if (k.who?.[o.id]) colors[k.who[o.id]] = getOwnerWithChar(o.id)?.charObj?.color;
-  });
-  kakaoView = { id: k.id, src: k.data, msgs: KakaoParser.unpack(k.data), me, colors, start: 0, end: 0, query: '', hits: [], hit: -1 };
+  // 이미지는 상자에 한 번만 넣고 말풍선들은 그걸 가리킨다 (톡마다 복사하면 무거워진다)
+  for (const slot of [0, 1]) {
+    const p = Object.values(people).find(x => x.slot === slot && x.avatar);
+    box.style.setProperty(`--kk-face-${slot}`, p ? `url(${JSON.stringify(p.avatar)})` : 'none');
+  }
+  kakaoView = { id: k.id, src: k.data, msgs: KakaoParser.unpack(k.data), me, people, look, start: 0, end: 0, query: '', hits: [], hit: -1 };
   page.querySelector('#kakaoSearch').value = '';
   page.querySelector('#kakaoHits').textContent = '';
   showKakaoAt(Math.min(keep, kakaoView.msgs.length - 1), 'start');
@@ -397,7 +413,7 @@ function kakaoText(text, query) {
 }
 
 function kakaoRows(from, to) {
-  const { msgs, me, colors, query } = kakaoView;
+  const { msgs, me, people, query } = kakaoView;
   const same = (a, b) => a && b && a.name && a.name === b.name && a.day === b.day && a.time === b.time;
   const clock = (t) => {
     const [h, m] = t.split(':');
@@ -416,12 +432,15 @@ function kakaoRows(from, to) {
     }
     const mine = x.name === me;
     const first = !same(msgs[i - 1], x);
+    const who = people[x.name];
+    const nick = who?.nick || x.name;
+    const face = who?.avatar ? `background-image:var(--kk-face-${who.slot})` : `background-color:${esc(who?.color || '#a99fd0')}`;
     const media = KAKAO_MEDIA.test(x.text);
     html += `
       <div class="kakao-msg ${mine ? 'mine' : ''} ${first ? 'first' : ''}" data-i="${i}">
-        ${mine ? '' : `<span class="kakao-face" ${first ? `style="background:${esc(colors[x.name] || '#a99fd0')}"` : ''}>${first ? esc([...x.name][0]) : ''}</span>`}
+        <span class="kakao-face" ${first ? `style="${face}"` : ''}>${first && !who?.avatar ? esc([...nick][0]) : ''}</span>
         <div>
-          ${!mine && first ? `<b>${esc(x.name)}</b>` : ''}
+          ${first ? `<b>${esc(nick)}</b>` : ''}
           <div class="kakao-line"><p class="${media ? 'media' : ''}">${kakaoText(x.text, query)}</p>${same(x, msgs[i + 1]) ? '' : `<time>${clock(x.time)}</time>`}</div>
         </div>
       </div>`;
