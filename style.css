@@ -2549,10 +2549,10 @@ body.theme-night .mini-chat-row textarea { background: rgba(255, 255, 255, 0.08)
 /* ==========================================================================
 TRPG 로그 티켓 목록 (절취선 양 끝의 홈과 옆면 톱니는 마스크로 뚫는다)
    ========================================================================== */
-.ticket-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+.ticket-grid { display: grid; grid-template-columns: minmax(0, 880px); justify-content: center; gap: 28px; padding: 10px 0 20px; }
 .ticket { min-width: 0; filter: drop-shadow(0 8px 16px rgba(124, 108, 192, 0.2)); }
 /* 본권과 오른쪽 조각은 같은 톱니 모양으로 맞물려 있다가, 마우스를 올리면 찢어져 벌어진다 */
-.ticket-paper { --stub: 158px; display: flex; min-height: 214px; color: #3e3758; font-family: var(--font-ui); }
+.ticket-paper { --stub: 150px; display: flex; min-height: 250px; color: #3e3758; font-family: var(--font-ui); }
 .ticket-main, .ticket-stub { background: #fffdfa; overflow: hidden; -webkit-mask-composite: source-in; mask-composite: intersect; transition: transform 0.42s cubic-bezier(0.3, 1.5, 0.5, 1); }
 .ticket-main {
   border-radius: 10px 0 0 10px; transform-origin: 0 100%;
@@ -2577,7 +2577,7 @@ TRPG 로그 티켓 목록 (절취선 양 끝의 홈과 옆면 톱니는 마스�
 }
 @media (prefers-reduced-motion: reduce) { .ticket-main, .ticket-stub { transition: none; } }
 .ticket-main { flex: 1; min-width: 0; display: flex; padding: 0; border: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.ticket-art { position: relative; flex: 0 0 280px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--accent-grad); color: rgba(255, 255, 255, 0.85); }
+.ticket-art { position: relative; flex: 0 0 370px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--accent-grad); color: rgba(255, 255, 255, 0.85); }
 .ticket-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .ticket-art svg { width: 58px; height: 58px; }
 .ticket-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; padding: 24px 34px 20px 28px; }
@@ -2597,10 +2597,13 @@ TRPG 로그 티켓 목록 (절취선 양 끝의 홈과 옆면 톱니는 마스�
 .ticket-tools button:hover { color: #7c69e6; }
 .ticket-tools .ticket-delete:hover { color: var(--danger); }
 .ticket-main:focus-visible, .ticket-open:focus-visible, .ticket-tools button:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
-@media (max-width: 860px) { .ticket-art { flex-basis: 200px; } }
+@media (max-width: 1100px) { .ticket-art { flex-basis: 42%; } }
 @media (max-width: 560px) {
   .ticket-paper { --stub: 100px; min-height: 196px; }
-  .ticket-art { flex-basis: 74px; }
+  /* 좁은 화면에서는 이미지를 위에 넓게 놓는다 */
+  .ticket-main { flex-direction: column; }
+  .ticket-art { flex: 0 0 168px; }
+  .ticket-body { flex: 1 0 auto; width: 100%; }
   .ticket-art svg { width: 42px; height: 42px; }
   .ticket-body { padding: 16px 20px 13px 12px; }
   .ticket-title { font-size: 1rem; }
