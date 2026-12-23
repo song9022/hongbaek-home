@@ -180,6 +180,7 @@ function renderSidebar() {
         class="nav-btn ${currentTab === m.id ? 'active' : ''}"
         data-id="${m.id}"
         data-tooltip="${esc(m.name)}"
+        title="${esc(m.name)}"
         aria-label="${esc(m.name)}"
       >
         ${m.iconImage
@@ -196,9 +197,11 @@ function renderSidebar() {
           class="nav-folder-btn ${hasActive ? 'has-active' : ''}"
           data-folder-id="${fld.id}"
           data-tooltip="${esc(fld.name)}"
+          title="${esc(fld.name)}"
           aria-expanded="${isOpen}"
         >
           ${fldIcon}
+          <span class="nav-folder-name"><b>${esc(fld.name)}</b><i aria-hidden="true"></i></span>
         </button>
         <div class="nav-folder-items">
           ${itemsHtml}
