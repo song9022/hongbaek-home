@@ -40,7 +40,10 @@ function renderRp(root) {
                 <span class="ticket-no"><small>NO.</small>${String(state.rpLogs.length - i).padStart(3, '0')}</span>
                 <span class="ticket-barcode" aria-hidden="true"></span>
                 <button type="button" class="ticket-open" onclick="openRpViewer('${r.id}')">열람</button>
-                <button type="button" class="ticket-delete" onclick="deleteRp('${r.id}')">삭제</button>
+                <span class="ticket-tools">
+                  <button type="button" onclick="openRpModal('${r.id}')">수정</button>
+                  <button type="button" class="ticket-delete" onclick="deleteRp('${r.id}')">삭제</button>
+                </span>
               </div>
             </div>
           </article>
@@ -50,47 +53,114 @@ function renderRp(root) {
   `;
 }
 
-window.openRpModal = () => {
+const RP_EDIT_MAX = 400000; // 이보다 긴 본문은 입력창에 넣으면 느려져서 파일로만 바꾼다
+let rpHtmlShown = '';       // 수정 창을 열었을 때 입력창에 있던 본문
+
+// id가 있으면 수정, 없으면 새로 추가. 잠긴 로그는 비밀번호를 먼저 확인한다
+window.openRpModal = (id = '', unlocked = false) => {
+  const r = id ? state.rpLogs.find(x => x.id === id) : null;
+  if (id && !r) return;
+  if (r?.password && !unlocked && rpUnlockedId !== id) return askRpEditPassword(r);
+
   tempRpThumb = '';
   tempRpHtml = '';
+  const tooLong = !!r && (r.htmlContent || '').length > RP_EDIT_MAX;
   openModal(`
-    <div class="section-bar"><div class="section-title">새 롤플 / TRPG 로그 백업</div><button class="btn btn-sm" onclick="closeModal()">닫기</button></div>
+    <div class="section-bar"><div class="section-title">${r ? '로그 수정' : '새 롤플 / TRPG 로그 백업'}</div><button class="btn btn-sm" onclick="closeModal()">닫기</button></div>
     <div class="form-stack">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-        <div><label class="form-label">제목 / 시나리오명</label><input class="input" id="rp_title" /></div>
-        <div><label class="form-label">시스템 / 분류</label><input class="input" id="rp_sys" value="CoC 7th" /></div>
-        <div><label class="form-label">날짜</label><input class="input" id="rp_date" value="${nowStr().slice(0, 10)}" /></div>
-        <div><label class="form-label">비밀번호 잠금 (선택)</label><input class="input" id="rp_pw" placeholder="비워두면 공개" /></div>
+        <div><label class="form-label" for="rp_title">제목 / 시나리오명</label><input class="input" id="rp_title" value="${esc(r?.title || '')}" /></div>
+        <div><label class="form-label" for="rp_sys">시스템 / 분류</label><input class="input" id="rp_sys" value="${esc(r ? r.system || '' : 'CoC 7th')}" /></div>
+        <div><label class="form-label" for="rp_date">날짜</label><input class="input" id="rp_date" value="${esc(r ? r.date || '' : nowStr().slice(0, 10))}" /></div>
+        <div><label class="form-label" for="rp_pw">비밀번호 잠금 (선택)</label><input class="input" id="rp_pw" placeholder="비워두면 공개" value="${esc(r?.password || '')}" /></div>
       </div>
-      <div><label class="form-label">요약 메모</label><input class="input" id="rp_sum" /></div>
-      <div><label class="form-label">썸네일 이미지 (선택)</label><input class="input" type="file" accept="image/*" onchange="readFileAsDataURL(this.files[0]).then(u => tempRpThumb = u)" /></div>
-      <div><label class="form-label">HTML 로그 파일 업로드 (.html)</label><input class="input" type="file" accept=".html,.htm,text/html" onchange="readFileAsText(this.files[0]).then(t => { tempRpHtml = t; document.getElementById('rp_html').value = t; })" /></div>
-      <div><label class="form-label">또는 HTML/텍스트 직접 붙여넣기</label><textarea class="textarea" id="rp_html" style="min-height:130px;font-family:monospace;font-size:0.8rem;"></textarea></div>
+      <div><label class="form-label" for="rp_sum">요약 메모</label><input class="input" id="rp_sum" value="${esc(r?.summary || '')}" /></div>
+      <div>
+        <label class="form-label" for="rp_thumb">${r?.image ? '미리보기 이미지 바꾸기 (선택)' : '미리보기 이미지 (선택)'}</label>
+        ${r?.image ? `
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+            <img src="${r.image}" alt="" style="height:84px;max-width:60%;object-fit:contain;border-radius:10px;" />
+            <label style="display:flex;align-items:center;gap:6px;font-size:0.84rem;"><input type="checkbox" id="rp_noimg" /> 이미지 빼기</label>
+          </div>
+        ` : ''}
+        <input class="input" type="file" id="rp_thumb" accept="image/*" onchange="if(this.files[0]) readFileAsDataURL(this.files[0]).then(u => tempRpThumb = u)" />
+      </div>
+      <div><label class="form-label" for="rp_file">${r ? '다른 HTML 로그 파일로 바꾸기 (선택)' : 'HTML 로그 파일 업로드 (.html)'}</label><input class="input" type="file" id="rp_file" accept=".html,.htm,text/html" onchange="if(this.files[0]) loadRpFile(this.files[0])" /></div>
+      <div>
+        <label class="form-label" for="rp_html">${r ? '본문 HTML / 텍스트' : '또는 HTML/텍스트 직접 붙여넣기'}</label>
+        <textarea class="textarea" id="rp_html" style="min-height:130px;font-family:monospace;font-size:0.8rem;" placeholder="${tooLong ? '본문이 길어서 여기에 표시하지 않았어요. 비워 두면 지금 본문이 그대로 남아요.' : ''}"></textarea>
+      </div>
       <div class="btn-row" style="justify-content:flex-end;">
         <button class="btn" onclick="closeModal()">취소</button>
-        <button class="btn btn-primary" onclick="saveRp()">저장</button>
+        <button class="btn btn-primary" onclick="saveRp('${id}')">저장</button>
       </div>
     </div>
   `);
+  const box = document.getElementById('rp_html');
+  if (r && !tooLong) box.value = r.htmlContent || '';
+  rpHtmlShown = box.value;
 };
 
-window.saveRp = async () => {
-  const title = document.getElementById('rp_title').value.trim();
-  if (!title) return showToast('제목을 입력하세요.');
-  state.rpLogs.unshift({
-    id: uid('rp'),
-    title,
-    system: document.getElementById('rp_sys').value.trim() || 'TRPG',
-    date: document.getElementById('rp_date').value.trim(),
-    password: document.getElementById('rp_pw').value.trim(),
-    summary: document.getElementById('rp_sum').value.trim(),
-    image: tempRpThumb,
-    htmlContent: document.getElementById('rp_html').value || tempRpHtml
-  });
+function askRpEditPassword(r) {
+  openModal(`
+    <form class="rp-lock" onsubmit="event.preventDefault(); checkRpEditPassword('${r.id}', this.elements.pw)">
+      <strong>비밀번호가 있는 로그예요</strong>
+      <input class="input" type="password" name="pw" placeholder="비밀번호" aria-label="비밀번호" autocomplete="off" />
+      <div class="btn-row" style="justify-content:center;">
+        <button type="button" class="btn" onclick="closeModal()">취소</button>
+        <button class="btn btn-primary">확인</button>
+      </div>
+    </form>
+  `);
+  document.querySelector('#modalBox .rp-lock input')?.focus();
+}
+
+window.checkRpEditPassword = (id, input) => {
+  const r = state.rpLogs.find(x => x.id === id);
+  if (!r) return closeModal();
+  if (r.password && input.value !== r.password) {
+    input.select();
+    return showToast('비밀번호가 일치하지 않습니다.');
+  }
+  openRpModal(id, true);
+};
+
+window.loadRpFile = async (file) => {
+  tempRpHtml = await readFileAsText(file);
+  const box = document.getElementById('rp_html');
+  if (box) box.value = tempRpHtml;
+};
+
+window.saveRp = async (id = '') => {
+  const old = id ? state.rpLogs.find(x => x.id === id) : null;
+  if (id && !old) {
+    closeModal();
+    return showToast('상대가 이미 삭제한 로그입니다.');
+  }
+  const val = key => document.getElementById(`rp_${key}`).value.trim();
+  if (!val('title')) return showToast('제목을 입력하세요.');
+  const data = {
+    title: val('title'),
+    system: val('sys') || 'TRPG',
+    date: val('date'),
+    password: val('pw'),
+    summary: val('sum')
+  };
+  const html = document.getElementById('rp_html').value;
+
+  if (old) {
+    if (tempRpThumb) data.image = tempRpThumb;
+    else if (document.getElementById('rp_noimg')?.checked) data.image = '';
+    if (html !== rpHtmlShown) data.htmlContent = html; // 건드리지 않은 본문은 그대로 둔다
+    Object.assign(old, data);
+    if (rpPageId === id) rpUnlockedId = id;
+  } else {
+    state.rpLogs.unshift({ id: uid('rp'), ...data, image: tempRpThumb, htmlContent: html || tempRpHtml });
+  }
   await saveState();
   closeModal();
   renderAll();
-  showToast('로그가 백업되었습니다.');
+  showToast(old ? '로그가 수정되었습니다.' : '로그가 백업되었습니다.');
 };
 
 /* ---------------- 로그 읽기 페이지 (목록 자리에 그대로 펼쳐진다) ---------------- */
@@ -102,7 +172,10 @@ let rpHistoryLength = 0;
 function renderRpPage(root, r) {
   const locked = r.password && rpUnlockedId !== r.id;
   const head = `
-    <button type="button" class="btn btn-sm" onclick="closeRpPage()">← 목록으로</button>
+    <div class="rp-page-bar">
+      <button type="button" class="btn btn-sm" onclick="closeRpPage()">← 목록으로</button>
+      <button type="button" class="btn btn-sm" onclick="openRpModal('${r.id}')">수정</button>
+    </div>
     ${r.image ? `<img class="rp-page-cover" src="${r.image}" alt="${esc(r.title)}" />` : ''}
     <div class="rp-page-title">
       <span class="ticket-system">${esc(r.system || 'TRPG')}</span>
