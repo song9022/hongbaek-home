@@ -19,7 +19,7 @@ function renderChat(root) {
     const ch = state.pair.chars.find(x => x.id === m.speakerId);
     const avatar = ch?.avatar ? `<img src="${ch.avatar}" alt="" />` : esc((m.speakerName || '?').slice(0, 1));
     const isNarr = m.speakerId === 'narration';
-    const isRight = m.speakerId === 'char_a';
+    const isRight = isMyChatMsg(m);
 
     if (chatViewMode === 'log') {
       return `
@@ -150,6 +150,7 @@ window.sendChatMsg = async () => {
   const ch = state.pair.chars.find(x => x.id === chatSpeakerId);
   room.messages.push({
     id: uid('msg'),
+    ownerId: currentOwnerId || '',
     speakerId: chatSpeakerId,
     speakerName: ch ? ch.name : '▶',
     color: ch ? ch.color : '#8f7df2',
@@ -251,7 +252,7 @@ function renderChat(root) {
     const ch = state.pair.chars.find(x => x.id === m.speakerId);
     const avatar = ch?.avatar ? `<img src="${ch.avatar}" alt="" />` : esc((m.speakerName || '?').slice(0, 1));
     const isNarr = m.speakerId === 'narration';
-    const isRight = m.speakerId === 'char_a';
+    const isRight = isMyChatMsg(m);
 
     if (chatViewMode === 'log') {
       return `
@@ -382,6 +383,7 @@ window.sendChatMsg = async () => {
   const ch = state.pair.chars.find(x => x.id === chatSpeakerId);
   room.messages.push({
     id: uid('msg'),
+    ownerId: currentOwnerId || '',
     speakerId: chatSpeakerId,
     speakerName: ch ? ch.name : '▶',
     color: ch ? ch.color : '#8f7df2',
@@ -473,3 +475,9 @@ window.renameChatRoom = async (id) => {
   renderAll();
   showToast('대화방 이름이 변경되었습니다.');
 };
+
+// 내가 보낸 톡인지 (보낸 계정 기록이 없는 예전 톡은 내 캐릭터의 말이면 내 것으로 본다)
+function isMyChatMsg(m) {
+  if (m.ownerId && currentOwnerId) return m.ownerId === currentOwnerId;
+  return m.speakerId === (getCurrentOwner()?.charId || 'char_a');
+}
