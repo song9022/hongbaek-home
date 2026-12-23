@@ -238,10 +238,10 @@ function renderCoc(root) {
     </div>
   `;
 
-  const feed = document.getElementById('cocLogFeed');
+  const feed = root.querySelector('#cocLogFeed');
   if (feed) feed.scrollTop = feed.scrollHeight;
 
-  document.getElementById('cocInputBox')?.addEventListener('keydown', (e) => {
+  root.querySelector('#cocInputBox')?.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       sendCocInput();
@@ -781,10 +781,10 @@ function renderCoc(root) {
     </div>
   `;
 
-  const feed = document.getElementById('cocLogFeed');
+  const feed = root.querySelector('#cocLogFeed');
   if (feed) feed.scrollTop = feed.scrollHeight;
 
-  document.getElementById('cocInputBox')?.addEventListener('keydown', (e) => {
+  root.querySelector('#cocInputBox')?.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       sendCocInput();

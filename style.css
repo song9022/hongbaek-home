@@ -2411,3 +2411,26 @@ body.theme-night .shift-cal-cell.is-good-match {
     flex-basis: 100%;
   }
 }
+
+/* ==========================================================================
+실시간 동기화: 계정 로그인 화면 & 연결 상태 표시
+   ========================================================================== */
+.sync-gate { z-index: 600; background: rgba(240, 234, 255, 0.94); }
+body.theme-night .sync-gate { background: rgba(18, 15, 36, 0.95); }
+.sync-gate-shell { width: min(520px, 100%); }
+.sync-status {
+  position: fixed;
+  right: 14px;
+  bottom: 12px;
+  z-index: 90;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #7a6bb5;
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+}
+.sync-status[hidden] { display: none; }
+.sync-status.ok { width: 10px; height: 10px; padding: 0; background: #4cb782; }
+.sync-status.offline { background: #756f86; }
+.sync-status.error { background: #c0392b; }

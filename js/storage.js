@@ -37,12 +37,14 @@ async function loadStateFromDB() {
   }
 }
 
-async function saveStateToDB(data) {
+async function saveStateToDB(data, syncBase = null) {
   try {
     const db = await openDB();
     await new Promise((resolve, reject) => {
       const tx = db.transaction(DB_STORE, 'readwrite');
       tx.objectStore(DB_STORE).put(data, DB_KEY);
+      // 서버와 마지막으로 맞춘 내용 (오프라인에서 바꾼 부분을 나중에 찾아내는 기준)
+      if (syncBase) tx.objectStore(DB_STORE).put(syncBase, `${DB_KEY}_sync`);
       tx.oncomplete = resolve;
       tx.onerror = () => reject(tx.error);
     });
@@ -53,8 +55,35 @@ async function saveStateToDB(data) {
   }
 }
 
+async function idbGet(key) {
+  try {
+    const db = await openDB();
+    return await new Promise((resolve, reject) => {
+      const req = db.transaction(DB_STORE, 'readonly').objectStore(DB_STORE).get(key);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  } catch {
+    return undefined;
+  }
+}
+
+async function idbSet(key, value) {
+  try {
+    const db = await openDB();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(DB_STORE, 'readwrite');
+      tx.objectStore(DB_STORE).put(value, key);
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch {}
+}
+
+// 이 기기에 저장하고, 바뀐 부분만 서버로 보낸다 (오프라인에서도 멈추지 않도록 전송은 기다리지 않음)
 async function saveState() {
-  await saveStateToDB(state);
+  PairSync.push();
+  await PairSync.saveLocal();
 }
 
 /* 공통 유틸리티 */
@@ -89,7 +118,24 @@ function showToast(msg) {
   showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
 }
 
-function readFileAsDataURL(file) {
+// 큰 사진은 줄여서 읽는다 (서버 용량과 로딩 속도를 위해)
+async function readFileAsDataURL(file) {
+  if (file && file.size > 400000 && /^image\/(jpeg|png|webp)$/.test(file.type)) {
+    try {
+      const bmp = await createImageBitmap(file);
+      const ratio = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(bmp.width * ratio);
+      canvas.height = Math.round(bmp.height * ratio);
+      canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height);
+      const small = canvas.toDataURL('image/webp', 0.88);
+      if (small.length < file.size * 1.33) return small;
+    } catch {}
+  }
+  return readRawDataURL(file);
+}
+
+function readRawDataURL(file) {
   return new Promise((resolve, reject) => {
     const r = new FileReader();
     r.onload = () => resolve(r.result);

@@ -116,10 +116,10 @@ function renderChat(root) {
     </div>
   `;
 
-  const box = document.getElementById('chatMessagesBox');
+  const box = root.querySelector('#chatMessagesBox');
   if (box) box.scrollTop = box.scrollHeight;
 
-  const input = document.getElementById('chatTextInput');
+  const input = root.querySelector('#chatTextInput');
   input?.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
@@ -345,10 +345,10 @@ function renderChat(root) {
     </div>
   `;
 
-  const box = document.getElementById('chatMessagesBox');
+  const box = root.querySelector('#chatMessagesBox');
   if (box) box.scrollTop = box.scrollHeight;
 
-  const input = document.getElementById('chatTextInput');
+  const input = root.querySelector('#chatTextInput');
   input?.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();

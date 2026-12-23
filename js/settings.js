@@ -593,6 +593,7 @@ window.resetMenuIcon = async (menuId) => {
 };
 
 window.exportBackupJson = () => {
+  if (PairSync.hasMissingBlobs()) return showToast('이미지를 아직 불러오는 중입니다. 잠시 후 다시 눌러 주세요.');
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -607,6 +608,10 @@ window.importBackupJson = async (input) => {
   if (!f) return;
   try {
     const raw = JSON.parse(await readFileAsText(f));
+    if (!confirm('불러온 내용이 두 사람 모두의 페어홈에 바로 적용됩니다. 계속할까요?')) {
+      input.value = '';
+      return;
+    }
     if (raw.schema === 'pairhome-v3' || raw.schema === 'pairhome-v2') {
       state = hydrateState(raw);
     } else if (raw.version === 1) {
@@ -661,7 +666,7 @@ window.importBackupJson = async (input) => {
 };
 
 window.resetAllData = async () => {
-  if (!confirm('모든 데이터를 초기 상태로 되돌릴까요? (먼저 백업 JSON 다운로드를 권장합니다)')) return;
+  if (!confirm('두 사람 모두의 데이터를 초기 상태로 되돌릴까요? (먼저 백업 JSON 다운로드를 권장합니다)')) return;
   state = createDefaultState();
   currentRoomId = state.chatRooms[0].id;
   currentCocRoomId = state.coc.rooms[0].id;
@@ -1264,6 +1269,7 @@ window.resetMenuIcon = async (menuId) => {
 };
 
 window.exportBackupJson = () => {
+  if (PairSync.hasMissingBlobs()) return showToast('이미지를 아직 불러오는 중입니다. 잠시 후 다시 눌러 주세요.');
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -1278,6 +1284,10 @@ window.importBackupJson = async (input) => {
   if (!f) return;
   try {
     const raw = JSON.parse(await readFileAsText(f));
+    if (!confirm('불러온 내용이 두 사람 모두의 페어홈에 바로 적용됩니다. 계속할까요?')) {
+      input.value = '';
+      return;
+    }
     if (raw.schema === 'pairhome-v3' || raw.schema === 'pairhome-v2') {
       state = hydrateState(raw);
     } else if (raw.version === 1) {
@@ -1332,7 +1342,7 @@ window.importBackupJson = async (input) => {
 };
 
 window.resetAllData = async () => {
-  if (!confirm('모든 데이터를 초기 상태로 되돌릴까요? (먼저 백업 JSON 다운로드를 권장합니다)')) return;
+  if (!confirm('두 사람 모두의 데이터를 초기 상태로 되돌릴까요? (먼저 백업 JSON 다운로드를 권장합니다)')) return;
   state = createDefaultState();
   currentRoomId = state.chatRooms[0].id;
   currentCocRoomId = state.coc.rooms[0].id;

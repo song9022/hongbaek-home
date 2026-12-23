@@ -108,6 +108,7 @@ window.confirmOwnerLogin = async () => {
   }
   currentOwnerId = owner.id;
   sessionStorage.setItem('pairhome_owner_id', owner.id);
+  localStorage.setItem(PairSync.ownerKey(), owner.id);
   owner.lastLogin = nowStr();
   syncSpeakersToOwner(owner);
   await saveState();
@@ -167,6 +168,7 @@ window.saveQuickOwnerStatus = async () => {
 window.logoutOwner = () => {
   currentOwnerId = null;
   sessionStorage.removeItem('pairhome_owner_id');
+  localStorage.removeItem(PairSync.ownerKey());
   closeModal();
-  renderLoginOverlay(true);
+  PairSync.signOut();
 };

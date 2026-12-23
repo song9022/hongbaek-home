@@ -23,6 +23,10 @@
   <!-- 2인 오너 로그인 화면 오버레이 -->
   <div id="loginOverlay" class="login-overlay"></div>
 
+  <!-- 계정 로그인 / 서버 연결 화면 & 연결 상태 -->
+  <div id="syncGate" class="login-overlay sync-gate"></div>
+  <div id="syncStatus" class="sync-status" role="status" hidden></div>
+
   <div class="app-shell">
     <!-- 왼쪽 투명 세로 메뉴 (최상단 홈 로고 포함) -->
     <aside class="sidebar" id="sidebarNav" aria-label="메뉴"></aside>
@@ -46,8 +50,14 @@
   <div class="toast" id="toastEl"></div>
 
   <!-- 기능별 스크립트 (순서 유지) -->
+  <script src="js/vendor/firebase-app-compat.js"></script>
+  <script src="js/vendor/firebase-auth-compat.js"></script>
+  <script src="js/vendor/firebase-database-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/state.js"></script>
+  <script src="js/sync-codec.js"></script>
+  <script src="js/sync.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/bgm.js"></script>
   <script src="js/clicker.js"></script>

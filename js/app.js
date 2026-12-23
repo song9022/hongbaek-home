@@ -31,19 +31,16 @@ function renderAll() {
   (viewMap[currentTab] || renderHome)(root);
 }
 
-(async function init() {
-  const saved = await loadStateFromDB();
-  if (saved) {
-    state = hydrateState(saved);
-    if (state.chatRooms?.[0]) currentRoomId = state.chatRooms[0].id;
-    if (state.coc?.rooms?.[0]) currentCocRoomId = state.coc.rooms[0].id;
-  }
+// 계정 로그인과 데이터 준비가 끝나면 PairSync가 호출한다
+PairSync.boot(() => {
+  if (state.chatRooms?.[0]) currentRoomId = state.chatRooms[0].id;
+  if (state.coc?.rooms?.[0]) currentCocRoomId = state.coc.rooms[0].id;
 
+  // 이 계정이 전에 고른 오너로 자동 입장
+  if (!getCurrentOwner()) currentOwnerId = localStorage.getItem(PairSync.ownerKey());
   const activeOwner = getCurrentOwner();
-  if (activeOwner) {
-    syncSpeakersToOwner(activeOwner);
-  }
+  if (activeOwner) syncSpeakersToOwner(activeOwner);
 
   renderAll();
   renderLoginOverlay(false);
-})();
+});
