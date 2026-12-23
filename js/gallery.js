@@ -1,39 +1,60 @@
 /* ==========================================================================
-   이미지 갤러리 (깔끔한 순수 카드형 + 클릭 시 제목·내용·태그 상세 보기)
+   이미지 갤러리 (그림 비율을 살린 액자 배치 + 클릭 시 상세 보기)
    ========================================================================== */
 let tempGalImg = '';
 
+// 이미지별 가로세로 비율 (한 번 읽으면 기억해 다시 그릴 때 흔들리지 않게 한다)
+const galleryRatios = new Map();
+
+const getGalleryList = () => (state.gallery || []).filter(
+  g => galleryTagFilter === '전체' || (g.tags || []).includes(galleryTagFilter)
+);
+
 function renderGallery(root) {
   const tags = ['전체', ...new Set((state.gallery || []).flatMap(g => g.tags || []))];
-  const list = (state.gallery || []).filter(
-    g => galleryTagFilter === '전체' || (g.tags || []).includes(galleryTagFilter)
-  );
+  const list = getGalleryList();
 
   root.innerHTML = `
     <div class="section-bar">
-      <div class="section-title">이미지 갤러리 (${list.length})</div>
-      <div class="btn-row">
-        ${tags.map(t => `
-          <button class="btn btn-sm ${galleryTagFilter === t ? 'btn-primary' : ''}" onclick="setGalleryFilter('${esc(t)}')">${esc(t)}</button>
-        `).join('')}
-        <button class="btn btn-primary btn-sm" onclick="openGalleryModal()">+ 이미지 올리기</button>
-      </div>
+      <div class="section-title">이미지 갤러리 <span class="gallery-count">${list.length}</span></div>
+      <button class="btn btn-primary btn-sm" onclick="openGalleryModal()">+ 이미지 올리기</button>
     </div>
 
+    ${tags.length > 1 ? `
+      <div class="gallery-tags">
+        ${tags.map(t => `
+          <button type="button" class="${galleryTagFilter === t ? 'active' : ''}" data-tag="${esc(t)}" onclick="setGalleryFilter(this.dataset.tag)">${t === '전체' ? t : `#${esc(t)}`}</button>
+        `).join('')}
+      </div>
+    ` : ''}
+
     ${list.length ? `
-      <div class="gallery-card-grid">
+      <div class="gallery-wall">
         ${list.map(g => `
-          <div class="gallery-clean-card" onclick="openGalleryDetail('${g.id}')">
-            <img src="${g.image}" alt="${esc(g.title)}" loading="lazy" />
-            <div class="gallery-card-hover">
-              <div style="font-weight:700;font-size:0.88rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(g.title)}</div>
-              ${g.date ? `<div style="font-size:0.72rem;opacity:0.82;margin-top:2px;">${esc(g.date)}</div>` : ''}
-            </div>
-          </div>
+          <button type="button" class="gallery-item" style="--ratio:${galleryRatios.get(g.id) || 1}" data-id="${g.id}" onclick="openGalleryDetail('${g.id}')">
+            <span class="gallery-frame"><img src="${g.image}" alt="${esc(g.title)}" /></span>
+            <span class="gallery-caption">
+              <strong>${esc(g.title)}</strong>
+              <small>${esc([g.date?.replaceAll('-', '.'), ...(g.tags || []).map(t => `#${t}`)].filter(Boolean).join('  '))}</small>
+            </span>
+          </button>
         `).join('')}
       </div>
     ` : `<div class="empty-state">등록된 이미지가 없습니다. 카드를 추가해 보세요!</div>`}
   `;
+
+  root.querySelectorAll('.gallery-item').forEach((card) => {
+    const img = card.querySelector('img');
+    const fit = () => {
+      if (!img.naturalWidth) return;
+      // 아주 길거나 넓은 그림만 미리보기에서 살짝 잘라 배치를 맞춘다
+      const ratio = Math.min(2.2, Math.max(0.6, img.naturalWidth / img.naturalHeight));
+      galleryRatios.set(card.dataset.id, ratio);
+      card.style.setProperty('--ratio', ratio);
+    };
+    if (img.complete) fit();
+    else img.addEventListener('load', fit);
+  });
 }
 
 window.setGalleryFilter = (t) => {
@@ -42,36 +63,53 @@ window.setGalleryFilter = (t) => {
 };
 
 window.openGalleryDetail = (id) => {
-  const g = (state.gallery || []).find(x => x.id === id);
+  const list = getGalleryList();
+  const at = list.findIndex(x => x.id === id);
+  const g = list[at];
   if (!g) return;
+  const many = list.length > 1;
 
   openModal(`
-    <div class="section-bar">
-      <div class="section-title">${esc(g.title || '제목 없음')}</div>
-      <div class="btn-row">
+    <div class="gallery-detail" data-id="${g.id}">
+      <div class="gallery-stage">
+        <img src="${g.image}" alt="${esc(g.title)}" onclick="zoomGalleryImage('${g.id}')" title="클릭하면 크게 봅니다" />
+        ${many ? `
+          <button type="button" class="gallery-arrow prev" onclick="stepGallery(-1)" aria-label="이전 이미지">‹</button>
+          <button type="button" class="gallery-arrow next" onclick="stepGallery(1)" aria-label="다음 이미지">›</button>
+        ` : ''}
+      </div>
+      <div class="gallery-info">
+        <div class="gallery-info-top">
+          <span>${many ? `${at + 1} / ${list.length}` : ''}</span>
+          <button class="btn btn-sm" onclick="closeModal()">닫기</button>
+        </div>
+        <h3>${esc(g.title || '제목 없음')}</h3>
+        ${g.date ? `<time>${esc(g.date.replaceAll('-', '.'))}</time>` : ''}
+        ${(g.tags || []).length ? `<div class="gallery-info-tags">${g.tags.map(t => `<span class="tag-chip">#${esc(t)}</span>`).join('')}</div>` : ''}
+        ${g.memo ? `<p>${esc(g.memo)}</p>` : ''}
         <button class="btn btn-sm btn-danger" onclick="deleteGallery('${g.id}')">삭제</button>
-        <button class="btn btn-sm" onclick="closeModal()">닫기</button>
       </div>
     </div>
-
-    <img
-      src="${g.image}"
-      alt="${esc(g.title)}"
-      onclick="openLightbox('${g.image}', '${esc(g.title)}')"
-      style="width:100%;max-height:56vh;object-fit:contain;border-radius:16px;background:rgba(0,0,0,0.04);display:block;margin:0 auto 14px;cursor:zoom-in;"
-      title="클릭하면 원본 크기로 봅니다"
-    />
-
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        ${(g.tags || []).map(t => `<span class="tag-chip">#${esc(t)}</span>`).join('')}
-      </div>
-      <span style="font-family:var(--font-mono);font-size:0.78rem;color:var(--text-muted);">${esc(g.date || '')}</span>
-    </div>
-
-    <div class="glass-box" style="font-size:0.9rem;line-height:1.8;white-space:pre-wrap;">${esc(g.memo || '기록된 내용이 없습니다.')}</div>
   `, true);
 };
+
+window.zoomGalleryImage = (id) => {
+  const g = (state.gallery || []).find(x => x.id === id);
+  if (g) openLightbox(g.image, g.title);
+};
+
+window.stepGallery = (delta) => {
+  const list = getGalleryList();
+  const at = list.findIndex(x => x.id === document.querySelector('.gallery-detail')?.dataset.id);
+  if (at >= 0) openGalleryDetail(list[(at + delta + list.length) % list.length].id);
+};
+
+document.addEventListener('keydown', (e) => {
+  if (!document.querySelector('.modal-backdrop.open .gallery-detail')) return;
+  if (e.key === 'ArrowLeft') stepGallery(-1);
+  else if (e.key === 'ArrowRight') stepGallery(1);
+  else if (e.key === 'Escape') closeModal();
+});
 
 window.openGalleryModal = () => {
   tempGalImg = '';
