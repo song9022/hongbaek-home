@@ -1,5 +1,5 @@
 /* ==========================================================================
-   카카오톡 대화 백업 (썰 게시판 안의 "카톡 대화")
+   카톡 백업 게시판 (메뉴 id는 예전 썰 게시판의 'ssul'을 그대로 쓴다)
    - PC(.txt), 안드로이드(.txt), 아이폰(.txt), 맥(.csv) 내보내기 파일을 읽는다
    - 대화는 { n: [이름], d: [[날짜, [[이름번호, 시각, 내용], ...]], ...] } 를 JSON 한 줄로 저장한다
      (긴 문자열은 동기화 모듈이 본문을 따로 저장한다). 이름번호 -1은 입장·퇴장 같은 안내 문구
@@ -149,6 +149,21 @@ function kakaoPeople(k) {
     people[name] = { nick: o.ownerName || name, color: getOwnerWithChar(o.id).charObj?.color };
   });
   return people;
+}
+
+function renderKakao(root) {
+  if (kakaoPageId) {
+    const k = findKakao(kakaoPageId);
+    if (k) return renderKakaoPage(root, k);
+    leaveKakaoPage(); // 읽는 사이 삭제된 대화
+  }
+  root.innerHTML = `
+    <div class="section-bar">
+      <div class="section-title">카톡 백업 (${(state.kakaoLogs || []).length})</div>
+      <button class="btn btn-primary btn-sm" onclick="openKakaoImport()">+ 카톡 대화 가져오기</button>
+    </div>
+    ${renderKakaoList()}
+  `;
 }
 
 function renderKakaoList() {
@@ -598,10 +613,7 @@ if (typeof window.addEventListener === 'function') window.addEventListener('pops
   if (!id && !kakaoPageId) return;
   kakaoPageId = id;
   kakaoView = null;
-  if (id) {
-    currentTab = 'ssul';
-    ssulView = 'kakao';
-  }
+  if (id) currentTab = 'ssul';
   renderAll();
   window.scrollTo(0, id ? 0 : kakaoListScroll);
 });

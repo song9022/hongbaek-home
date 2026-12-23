@@ -26,7 +26,7 @@ function renderAll() {
     coc: renderCoc,
     au: renderAU,
     rp: renderRp,
-    ssul: renderSsul,
+    ssul: renderKakao,
     gallery: renderGallery,
     settings: renderSettings
   };

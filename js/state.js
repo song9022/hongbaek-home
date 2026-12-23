@@ -13,7 +13,7 @@ const DEFAULT_MENUS = [
   { id: 'coc',      name: 'CoC 플레이방', emoji: '🐙', iconImage: '' },
   { id: 'au',       name: 'AU 백업',      emoji: '🌌', iconImage: '' },
   { id: 'rp',       name: '롤플 백업',    emoji: '🎲', iconImage: '' },
-  { id: 'ssul',     name: '썰 피드',      emoji: '🫧', iconImage: '' },
+  { id: 'ssul',     name: '카톡 백업',    emoji: '🫧', iconImage: '' },
   { id: 'gallery',  name: '이미지',       emoji: '🎨', iconImage: '' },
   { id: 'settings', name: '설정 & 백업',  emoji: '⚙️', iconImage: '' }
 ];
@@ -250,7 +250,7 @@ polaroids: [
     aus: [],
     timeline: [], // 게시판은 없앴지만 예전 기록은 지우지 않고 남겨 둔다
     rpLogs: [],
-    ssuls: [],
+    ssuls: [], // 썰 피드는 없앴지만 예전 글은 지우지 않고 남겨 둔다
     kakaoLogs: [],
     gallery: []
   };
@@ -332,6 +332,9 @@ function hydrateState(saved) {
 
 // 없앤 게시판이 저장된 메뉴에 남아 있으면 뺀다
 function dropRemovedMenus(s) {
+  // 썰 피드 자리는 카톡 백업이 쓴다 (직접 바꾼 이름은 그대로 둔다)
+  const kakao = s.menus?.find(m => m.id === 'ssul');
+  if (kakao?.name === '썰 피드') kakao.name = '카톡 백업';
   const removed = ['timeline'];
   if (s.menus?.some(m => removed.includes(m.id))) s.menus = s.menus.filter(m => !removed.includes(m.id));
   for (const f of s.menuFolders || []) {
@@ -349,7 +352,6 @@ let chatSpeakerId = 'char_a';
 let cocSpeakerId = 'char_a';
 let chatPendingImage = '';
 let selectedRoomItemId = null;
-let ssulSearch = '';
 let galleryTagFilter = '전체';
 let todoFilter = '전체';
 let calViewYear = new Date().getFullYear();
