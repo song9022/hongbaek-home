@@ -86,7 +86,10 @@ function renderChat(root) {
 
       <div class="chat-main">
         <div class="chat-topbar">
-          <strong>${esc(room?.title || '')}</strong>
+          <span class="chat-title">
+            <strong>${esc(room?.title || '')}</strong>
+            ${room ? `<button class="btn btn-sm" onclick="renameChatRoom('${room.id}')" title="대화방 이름 바꾸기">✏️ 이름 수정</button>` : ''}
+          </span>
           <span style="font-family:var(--font-ui);font-size:0.76rem;color:var(--text-muted);">Enter 전송 · Shift+Enter 줄바꿈 · 화자 클릭으로 즉시 전환</span>
         </div>
         <div class="chat-messages" id="chatMessagesBox">${msgHtml}</div>
@@ -315,7 +318,10 @@ function renderChat(root) {
 
       <div class="chat-main">
         <div class="chat-topbar">
-          <strong>${esc(room?.title || '')}</strong>
+          <span class="chat-title">
+            <strong>${esc(room?.title || '')}</strong>
+            ${room ? `<button class="btn btn-sm" onclick="renameChatRoom('${room.id}')" title="대화방 이름 바꾸기">✏️ 이름 수정</button>` : ''}
+          </span>
           <span style="font-family:var(--font-ui);font-size:0.76rem;color:var(--text-muted);">Enter 전송 · Shift+Enter 줄바꿈 · 화자 클릭으로 즉시 전환</span>
         </div>
         <div class="chat-messages" id="chatMessagesBox">${msgHtml}</div>
@@ -455,4 +461,15 @@ window.exportRoomToRpLog = async () => {
   });
   await saveState();
   showToast('롤플 백업 게시판에 저장되었습니다!');
+};
+
+window.renameChatRoom = async (id) => {
+  const before = state.chatRooms.find(r => r.id === id);
+  if (!before) return;
+  const title = prompt('대화방 이름을 수정하세요:', before.title);
+  if (!title?.trim() || title.trim() === before.title) return;
+  before.title = title.trim();
+  await saveState();
+  renderAll();
+  showToast('대화방 이름이 변경되었습니다.');
 };
