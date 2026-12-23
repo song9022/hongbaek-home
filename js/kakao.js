@@ -160,32 +160,69 @@ function renderKakao(root) {
   root.innerHTML = `
     <div class="section-bar">
       <div class="section-title">카톡 백업 (${(state.kakaoLogs || []).length})</div>
-      <button class="btn btn-primary btn-sm" onclick="openKakaoImport()">+ 카톡 대화 가져오기</button>
     </div>
     ${renderKakaoList()}
   `;
+}
+
+// 카드에 보여 줄 첫 대화 몇 줄 (긴 대화를 그릴 때마다 다시 읽지 않도록 기억해 둔다)
+const kakaoPeeks = new Map();
+function kakaoPeek(k) {
+  if (!k.data || k.data.startsWith('pairblob:')) return [];
+  const saved = kakaoPeeks.get(k.id);
+  if (saved?.src === k.data) return saved.lines;
+  let lines = [];
+  try {
+    const picked = [];
+    for (const x of KakaoParser.unpack(k.data)) {
+      if (!x.name || KAKAO_MEDIA.test(x.text) || /^https?:\S+$/.test(x.text)) continue;
+      picked.push({ name: x.name, text: x.text.replace(/\s+/g, ' ').slice(0, 60) });
+      if (picked.length === 4) break;
+    }
+    lines = picked;
+  } catch (err) {
+    console.error('[kakao]', err);
+  }
+  kakaoPeeks.set(k.id, { src: k.data, lines });
+  return lines;
 }
 
 function renderKakaoList() {
   const list = state.kakaoLogs || [];
   return `
     <div class="kakao-list">
-      ${list.map(k => `
+      ${list.map((k) => {
+        const people = kakaoPeople(k);
+        const me = k.who?.[currentOwnerId] || '';
+        const names = k.names || [];
+        return `
         <article class="kakao-card">
-          <button type="button" class="kakao-card-main" onclick="openKakaoPage('${k.id}')">
-            <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 12c-7.7 0-14 4.8-14 10.8 0 3.9 2.6 7.3 6.6 9.2l-1.200 5 5.700-3.500c.9.1 1.900.2 2.900.2 7.700 0 14-4.900 14-10.900S31.700 12 24 12z" fill="#fff"/></svg>
-            <span>
+          <button type="button" class="kakao-card-main" onclick="openKakaoPage('${k.id}')" aria-label="${esc(k.title)} 열기">
+            <span class="kakao-peek" aria-hidden="true">
+              ${kakaoPeek(k).map(x => `<span class="${x.name === me ? 'mine' : ''}">${esc(x.text)}</span>`).join('') || '<span>…</span>'}
+            </span>
+            <span class="kakao-card-info">
+              <span class="kakao-card-faces">${names.slice(0, 3).map((n) => {
+                const nick = people[n]?.nick || n;
+                return `<i style="background:${esc(people[n]?.color || '#a99fd0')}">${esc([...nick][0] || '?')}</i>`;
+              }).join('')}</span>
               <strong>${esc(k.title)}</strong>
-              <small>${kakaoDate(k.from)}${k.to !== k.from ? ` ~ ${kakaoDate(k.to)}` : ''} · 톡 ${(k.count || 0).toLocaleString()}개</small>
-              <small>${esc((k.names || []).map(n => kakaoPeople(k)[n]?.nick || n).join(', '))}</small>
+              <small>${esc(names.map(n => people[n]?.nick || n).join(', '))}</small>
+              <small>${kakaoDate(k.from)}${k.to !== k.from ? ` ~ ${kakaoDate(k.to)}` : ''}</small>
             </span>
           </button>
-          <div class="btn-row">
-            <button class="btn btn-sm" onclick="openKakaoEdit('${k.id}')">수정</button>
-            <button class="btn btn-sm btn-danger" onclick="deleteKakao('${k.id}')">삭제</button>
+          <div class="kakao-card-foot">
+            <span>톡 ${(k.count || 0).toLocaleString()}개</span>
+            <button type="button" onclick="openKakaoEdit('${k.id}')">수정</button>
+            <button type="button" class="danger" onclick="deleteKakao('${k.id}')">삭제</button>
           </div>
-        </article>
-      `).join('') || `<div class="empty-state">아직 가져온 카톡 대화가 없어요.<br/>카카오톡에서 내보낸 대화 파일을 올려 보세요!</div>`}
+        </article>`;
+      }).join('')}
+      <button type="button" class="kakao-add" onclick="openKakaoImport()">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 9C14 9 6 15.3 6 23.2c0 5 3.4 9.5 8.5 12L13 42l7.600-4.600c1.100.1 2.200.2 3.400.2 10 0 18-6.400 18-14.400S34 9 24 9z"/><path d="M24 17v12M18 23h12"/></svg>
+        <b>${list.length ? '새 대화 가져오기' : '첫 카톡 대화를 가져와 보세요'}</b>
+        <small>카카오톡에서 내보낸 파일을 올리면<br/>채팅방처럼 정리해 드려요</small>
+      </button>
     </div>`;
 }
 
