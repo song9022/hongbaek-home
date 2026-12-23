@@ -5,7 +5,6 @@ function renderSettings(root) {
   const s = state.site;
   const t = state.theme;
   const cl = state.clicker;
-  const folders = state.menuFolders || [];
 
   root.innerHTML = `
     <div class="section-bar">
@@ -176,92 +175,8 @@ function renderSettings(root) {
         </div>
       </div>
 
-      <!-- 4. 왼쪽 폴더 메뉴 자유 편집 & 아이콘 지정 -->
-      <div class="glass-box">
-        <div class="section-bar" style="margin-bottom:8px;">
-          <strong>📁 왼쪽 메뉴 폴더 자유 편집 &amp; 아이콘 지정</strong>
-          <button class="btn btn-primary btn-sm" onclick="addMenuFolder()">+ 새 폴더 추가</button>
-        </div>
-        <p style="font-size:0.82rem;color:var(--text-sub);margin-bottom:12px;">
-          폴더를 새로 만들거나 삭제하고, 아래에서 각 메뉴가 어느 폴더에 들어갈지 자유롭게 바꿀 수 있습니다. (상단 로고가 홈 버튼 역할을 하며, 설정은 단독 아이콘으로 표시됩니다.)
-        </p>
-
-        <!-- 폴더 목록 (추가 / 이름·이모지 수정 / 아이콘 업로드 / 삭제) -->
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-bottom:16px;">
-          ${folders.map((f, idx) => `
-            <div class="icon-manage-row" style="align-items:flex-start;">
-              <div class="icon-preview-box">
-                ${f.iconImage ? `<img src="${f.iconImage}" alt="" />` : esc(f.emoji || '📁')}
-              </div>
-              <div style="flex:1;min-width:0;">
-                <div style="display:flex;gap:5px;margin-bottom:5px;">
-                  <input class="input" style="width:46px;padding:4px;text-align:center;font-size:0.85rem;" value="${esc(f.emoji || '📁')}" onchange="editMenuFolderEmoji(${idx}, this.value)" title="폴더 이모지" />
-                  <input class="input" style="padding:4px 8px;font-size:0.82rem;" value="${esc(f.name)}" onchange="renameMenuFolder(${idx}, this.value)" placeholder="폴더 이름" />
-                </div>
-                <div class="btn-row" style="gap:4px;">
-                  <label class="btn btn-sm" style="cursor:pointer;">
-                    이미지
-                    <input type="file" accept="image/*" style="display:none" onchange="setFolderIconImg('${f.id}', this)" />
-                  </label>
-                  ${f.iconImage ? `<button class="btn btn-sm" onclick="resetFolderIcon('${f.id}')">초기화</button>` : ''}
-                  ${folders.length > 1 ? `<button class="btn btn-sm btn-danger" onclick="deleteMenuFolder(${idx})">폴더 삭제</button>` : ''}
-                </div>
-              </div>
-            </div>
-          `).join('')}
-        </div>
-
-        <!-- 각 메뉴별 소속 폴더 지정 + 메뉴 아이콘 변경 -->
-        <div class="icon-manage-grid">
-          ${state.menus.filter(m => m.id !== 'home').map(m => {
-            const ownerFolder = folders.find(f => (f.items || []).includes(m.id));
-            return `
-              <div class="icon-manage-row">
-                <div class="icon-preview-box">
-                  ${m.iconImage ? `<img src="${m.iconImage}" alt="" />` : esc(m.emoji)}
-                </div>
-                <div style="flex:1;min-width:0;">
-                  <div style="font-family:var(--font-ui);font-size:0.82rem;font-weight:700;margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(m.name)}</div>
-                  ${m.id !== 'settings' ? `
-                    <select class="select" style="padding:4px 7px;font-size:0.75rem;margin-bottom:5px;" onchange="assignMenuToFolder('${m.id}', this.value)">
-                      <option value="">(숨김 / 미배치)</option>
-                      ${folders.map(f => `<option value="${f.id}" ${ownerFolder?.id === f.id ? 'selected' : ''}>📁 ${esc(f.name)}</option>`).join('')}
-                    </select>
-                  ` : `<div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:5px;">단독 아이콘 고정</div>`}
-                  <div class="btn-row" style="gap:4px;">
-                    <label class="btn btn-sm" style="cursor:pointer;">
-                      아이콘
-                      <input type="file" accept="image/*" style="display:none" onchange="setMenuIconImg('${m.id}', this)" />
-                    </label>
-                    ${m.iconImage ? `<button class="btn btn-sm btn-danger" onclick="resetMenuIcon('${m.id}')">초기화</button>` : ''}
-                  </div>
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      </div>
-
-        <div class="icon-manage-grid">
-          ${state.menus.map(m => `
-            <div class="icon-manage-row">
-              <div class="icon-preview-box">
-                ${m.iconImage ? `<img src="${m.iconImage}" alt="" />` : esc(m.emoji)}
-              </div>
-              <div style="flex:1;min-width:0;">
-                <div style="font-family:var(--font-ui);font-size:0.82rem;font-weight:600;margin-bottom:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(m.name)}</div>
-                <div class="btn-row" style="gap:5px;">
-                  <label class="btn btn-sm" style="cursor:pointer;">
-                    이미지
-                    <input type="file" accept="image/*" style="display:none" onchange="setMenuIconImg('${m.id}', this)" />
-                  </label>
-                  ${m.iconImage ? `<button class="btn btn-sm btn-danger" onclick="resetMenuIcon('${m.id}')">초기화</button>` : ''}
-                </div>
-              </div>
-            </div>
-          `).join('')}
-        </div>
-      </div>
+      <!-- 4. 왼쪽 메뉴 편집 (menu-editor.js) -->
+      ${renderMenuEditor()}
 
       <!-- 5. JSON 백업 / 기존 백업 파일 복원 -->
       <div class="glass-box">
@@ -282,83 +197,6 @@ function renderSettings(root) {
     </div>
   `;
 }
-
-window.renameMenuFolder = async (idx, val) => {
-  const f = state.menuFolders?.[idx];
-  if (!f) return;
-  f.name = (val || '').trim() || f.name;
-  await saveState();
-  renderSidebar();
-};
-
-window.addMenuFolder = async () => {
-  const name = prompt('새 폴더 이름을 입력하세요:', '새 폴더');
-  if (!name?.trim()) return;
-  state.menuFolders.push({
-    id: uid('fld'),
-    name: name.trim(),
-    emoji: '📁',
-    iconImage: '',
-    items: []
-  });
-  await saveState();
-  renderAll();
-  showToast('새 폴더가 추가되었습니다. 아래 메뉴에서 소속 폴더를 선택해 주세요.');
-};
-
-window.editMenuFolderEmoji = async (idx, val) => {
-  const f = state.menuFolders?.[idx];
-  if (!f) return;
-  f.emoji = (val || '').trim() || '📁';
-  await saveState();
-  renderSidebar();
-};
-
-window.deleteMenuFolder = async (idx) => {
-  const target = state.menuFolders?.[idx];
-  if (!target) return;
-  if (!confirm(`'${target.name}' 폴더를 삭제할까요? 안의 메뉴는 첫 번째 폴더로 이동됩니다.`)) return;
-  const moved = [...(target.items || [])];
-  state.menuFolders.splice(idx, 1);
-  if (state.menuFolders[0]) {
-    state.menuFolders[0].items.push(...moved);
-  }
-  await saveState();
-  renderAll();
-};
-
-window.assignMenuToFolder = async (menuId, targetFolderId) => {
-  for (const f of state.menuFolders) {
-    f.items = (f.items || []).filter(id => id !== menuId);
-  }
-  if (targetFolderId) {
-    const dest = state.menuFolders.find(f => f.id === targetFolderId);
-    if (dest) dest.items.push(menuId);
-  }
-  await saveState();
-  renderSidebar();
-  showToast('메뉴 폴더 배치가 변경되었습니다.');
-};
-
-window.setFolderIconImg = async (folderId, input) => {
-  const f = input.files?.[0];
-  if (!f) return;
-  const fld = (state.menuFolders || []).find(x => x.id === folderId);
-  if (fld) {
-    fld.iconImage = await readFileAsDataURL(f);
-    await saveState();
-    renderAll();
-  }
-};
-
-window.resetFolderIcon = async (folderId) => {
-  const fld = (state.menuFolders || []).find(x => x.id === folderId);
-  if (fld) {
-    fld.iconImage = '';
-    await saveState();
-    renderAll();
-  }
-};
 
 window.resetClickerPos = async () => {
   state.clicker.x = 12;
@@ -570,27 +408,6 @@ window.saveClickerItem = async (idx) => {
   await saveState();
   renderAll();
   showToast('클리커 설정이 저장되었습니다.');
-};
-
-window.setMenuIconImg = async (menuId, input) => {
-  const f = input.files?.[0];
-  if (!f) return;
-  const m = state.menus.find(x => x.id === menuId);
-  if (m) {
-    m.iconImage = await readFileAsDataURL(f);
-    await saveState();
-    renderAll();
-    showToast(`'${m.name}' 아이콘이 변경되었습니다.`);
-  }
-};
-
-window.resetMenuIcon = async (menuId) => {
-  const m = state.menus.find(x => x.id === menuId);
-  if (m) {
-    m.iconImage = '';
-    await saveState();
-    renderAll();
-  }
 };
 
 window.exportBackupJson = () => {
@@ -682,7 +499,6 @@ function renderSettings(root) {
   const s = state.site;
   const t = state.theme;
   const cl = state.clicker;
-  const folders = state.menuFolders || [];
 
   root.innerHTML = `
     <div class="section-bar">
@@ -853,92 +669,8 @@ function renderSettings(root) {
         </div>
       </div>
 
-      <!-- 4. 왼쪽 폴더 메뉴 자유 편집 & 아이콘 지정 -->
-      <div class="glass-box">
-        <div class="section-bar" style="margin-bottom:8px;">
-          <strong>📁 왼쪽 메뉴 폴더 자유 편집 &amp; 아이콘 지정</strong>
-          <button class="btn btn-primary btn-sm" onclick="addMenuFolder()">+ 새 폴더 추가</button>
-        </div>
-        <p style="font-size:0.82rem;color:var(--text-sub);margin-bottom:12px;">
-          폴더를 새로 만들거나 삭제하고, 아래에서 각 메뉴가 어느 폴더에 들어갈지 자유롭게 바꿀 수 있습니다. (상단 로고가 홈 버튼 역할을 하며, 설정은 단독 아이콘으로 표시됩니다.)
-        </p>
-
-        <!-- 폴더 목록 (추가 / 이름·이모지 수정 / 아이콘 업로드 / 삭제) -->
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-bottom:16px;">
-          ${folders.map((f, idx) => `
-            <div class="icon-manage-row" style="align-items:flex-start;">
-              <div class="icon-preview-box">
-                ${f.iconImage ? `<img src="${f.iconImage}" alt="" />` : esc(f.emoji || '📁')}
-              </div>
-              <div style="flex:1;min-width:0;">
-                <div style="display:flex;gap:5px;margin-bottom:5px;">
-                  <input class="input" style="width:46px;padding:4px;text-align:center;font-size:0.85rem;" value="${esc(f.emoji || '📁')}" onchange="editMenuFolderEmoji(${idx}, this.value)" title="폴더 이모지" />
-                  <input class="input" style="padding:4px 8px;font-size:0.82rem;" value="${esc(f.name)}" onchange="renameMenuFolder(${idx}, this.value)" placeholder="폴더 이름" />
-                </div>
-                <div class="btn-row" style="gap:4px;">
-                  <label class="btn btn-sm" style="cursor:pointer;">
-                    이미지
-                    <input type="file" accept="image/*" style="display:none" onchange="setFolderIconImg('${f.id}', this)" />
-                  </label>
-                  ${f.iconImage ? `<button class="btn btn-sm" onclick="resetFolderIcon('${f.id}')">초기화</button>` : ''}
-                  ${folders.length > 1 ? `<button class="btn btn-sm btn-danger" onclick="deleteMenuFolder(${idx})">폴더 삭제</button>` : ''}
-                </div>
-              </div>
-            </div>
-          `).join('')}
-        </div>
-
-        <!-- 각 메뉴별 소속 폴더 지정 + 메뉴 아이콘 변경 -->
-        <div class="icon-manage-grid">
-          ${state.menus.filter(m => m.id !== 'home').map(m => {
-            const ownerFolder = folders.find(f => (f.items || []).includes(m.id));
-            return `
-              <div class="icon-manage-row">
-                <div class="icon-preview-box">
-                  ${m.iconImage ? `<img src="${m.iconImage}" alt="" />` : esc(m.emoji)}
-                </div>
-                <div style="flex:1;min-width:0;">
-                  <div style="font-family:var(--font-ui);font-size:0.82rem;font-weight:700;margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(m.name)}</div>
-                  ${m.id !== 'settings' ? `
-                    <select class="select" style="padding:4px 7px;font-size:0.75rem;margin-bottom:5px;" onchange="assignMenuToFolder('${m.id}', this.value)">
-                      <option value="">(숨김 / 미배치)</option>
-                      ${folders.map(f => `<option value="${f.id}" ${ownerFolder?.id === f.id ? 'selected' : ''}>📁 ${esc(f.name)}</option>`).join('')}
-                    </select>
-                  ` : `<div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:5px;">단독 아이콘 고정</div>`}
-                  <div class="btn-row" style="gap:4px;">
-                    <label class="btn btn-sm" style="cursor:pointer;">
-                      아이콘
-                      <input type="file" accept="image/*" style="display:none" onchange="setMenuIconImg('${m.id}', this)" />
-                    </label>
-                    ${m.iconImage ? `<button class="btn btn-sm btn-danger" onclick="resetMenuIcon('${m.id}')">초기화</button>` : ''}
-                  </div>
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      </div>
-
-        <div class="icon-manage-grid">
-          ${state.menus.map(m => `
-            <div class="icon-manage-row">
-              <div class="icon-preview-box">
-                ${m.iconImage ? `<img src="${m.iconImage}" alt="" />` : esc(m.emoji)}
-              </div>
-              <div style="flex:1;min-width:0;">
-                <div style="font-family:var(--font-ui);font-size:0.82rem;font-weight:600;margin-bottom:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(m.name)}</div>
-                <div class="btn-row" style="gap:5px;">
-                  <label class="btn btn-sm" style="cursor:pointer;">
-                    이미지
-                    <input type="file" accept="image/*" style="display:none" onchange="setMenuIconImg('${m.id}', this)" />
-                  </label>
-                  ${m.iconImage ? `<button class="btn btn-sm btn-danger" onclick="resetMenuIcon('${m.id}')">초기화</button>` : ''}
-                </div>
-              </div>
-            </div>
-          `).join('')}
-        </div>
-      </div>
+      <!-- 4. 왼쪽 메뉴 편집 (menu-editor.js) -->
+      ${renderMenuEditor()}
 
       <!-- 5. JSON 백업 / 기존 백업 파일 복원 -->
       <div class="glass-box">
@@ -959,83 +691,6 @@ function renderSettings(root) {
     </div>
   `;
 }
-
-window.renameMenuFolder = async (idx, val) => {
-  const f = state.menuFolders?.[idx];
-  if (!f) return;
-  f.name = (val || '').trim() || f.name;
-  await saveState();
-  renderSidebar();
-};
-
-window.addMenuFolder = async () => {
-  const name = prompt('새 폴더 이름을 입력하세요:', '새 폴더');
-  if (!name?.trim()) return;
-  state.menuFolders.push({
-    id: uid('fld'),
-    name: name.trim(),
-    emoji: '📁',
-    iconImage: '',
-    items: []
-  });
-  await saveState();
-  renderAll();
-  showToast('새 폴더가 추가되었습니다. 아래 메뉴에서 소속 폴더를 선택해 주세요.');
-};
-
-window.editMenuFolderEmoji = async (idx, val) => {
-  const f = state.menuFolders?.[idx];
-  if (!f) return;
-  f.emoji = (val || '').trim() || '📁';
-  await saveState();
-  renderSidebar();
-};
-
-window.deleteMenuFolder = async (idx) => {
-  const target = state.menuFolders?.[idx];
-  if (!target) return;
-  if (!confirm(`'${target.name}' 폴더를 삭제할까요? 안의 메뉴는 첫 번째 폴더로 이동됩니다.`)) return;
-  const moved = [...(target.items || [])];
-  state.menuFolders.splice(idx, 1);
-  if (state.menuFolders[0]) {
-    state.menuFolders[0].items.push(...moved);
-  }
-  await saveState();
-  renderAll();
-};
-
-window.assignMenuToFolder = async (menuId, targetFolderId) => {
-  for (const f of state.menuFolders) {
-    f.items = (f.items || []).filter(id => id !== menuId);
-  }
-  if (targetFolderId) {
-    const dest = state.menuFolders.find(f => f.id === targetFolderId);
-    if (dest) dest.items.push(menuId);
-  }
-  await saveState();
-  renderSidebar();
-  showToast('메뉴 폴더 배치가 변경되었습니다.');
-};
-
-window.setFolderIconImg = async (folderId, input) => {
-  const f = input.files?.[0];
-  if (!f) return;
-  const fld = (state.menuFolders || []).find(x => x.id === folderId);
-  if (fld) {
-    fld.iconImage = await readFileAsDataURL(f);
-    await saveState();
-    renderAll();
-  }
-};
-
-window.resetFolderIcon = async (folderId) => {
-  const fld = (state.menuFolders || []).find(x => x.id === folderId);
-  if (fld) {
-    fld.iconImage = '';
-    await saveState();
-    renderAll();
-  }
-};
 
 window.resetClickerPos = async () => {
   state.clicker.x = 12;
@@ -1247,27 +902,6 @@ window.saveClickerItem = async (idx) => {
   await saveState();
   renderAll();
   showToast('클리커 설정이 저장되었습니다.');
-};
-
-window.setMenuIconImg = async (menuId, input) => {
-  const f = input.files?.[0];
-  if (!f) return;
-  const m = state.menus.find(x => x.id === menuId);
-  if (m) {
-    m.iconImage = await readFileAsDataURL(f);
-    await saveState();
-    renderAll();
-    showToast(`'${m.name}' 아이콘이 변경되었습니다.`);
-  }
-};
-
-window.resetMenuIcon = async (menuId) => {
-  const m = state.menus.find(x => x.id === menuId);
-  if (m) {
-    m.iconImage = '';
-    await saveState();
-    renderAll();
-  }
 };
 
 window.exportBackupJson = () => {
