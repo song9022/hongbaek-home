@@ -321,6 +321,7 @@ window.deletePolaroidCard = async (idx) => {
 };
 
 function renderHome(root) {
+  markVisibleChatRead(); // 미니 톡으로 보고 있는 대화는 알림에서 뺀다
   const syncedRoomHtml = state.myroom.syncToHome ? `
     <div class="borderless-widget">
       <div class="rail-heading" style="margin-bottom:8px;">

@@ -148,22 +148,12 @@ window.sendChatMsg = async () => {
   const input = document.getElementById('chatTextInput');
   const text = (input?.value || '').trim();
   if (!text && !chatPendingImage) return;
-  const room = getActiveRoom();
-  const ch = state.pair.chars.find(x => x.id === chatSpeakerId);
-  room.messages.push({
-    id: uid('msg'),
-    ownerId: currentOwnerId || '',
-    speakerId: chatSpeakerId,
-    speakerName: ch ? ch.name : '▶',
-    color: ch ? ch.color : '#8f7df2',
-    text,
-    image: chatPendingImage,
-    createdAt: nowStr()
-  });
+  addChatMsg(text, chatPendingImage);
   chatPendingImage = '';
-  await saveState();
+  // 저장을 기다리는 동안 이어서 쓴 글이 지워지지 않도록 화면을 먼저 갱신한다
   renderAll();
   document.getElementById('chatTextInput')?.focus();
+  await saveState();
 };
 
 window.createChatRoom = async () => {
@@ -383,22 +373,12 @@ window.sendChatMsg = async () => {
   const input = document.getElementById('chatTextInput');
   const text = (input?.value || '').trim();
   if (!text && !chatPendingImage) return;
-  const room = getActiveRoom();
-  const ch = state.pair.chars.find(x => x.id === chatSpeakerId);
-  room.messages.push({
-    id: uid('msg'),
-    ownerId: currentOwnerId || '',
-    speakerId: chatSpeakerId,
-    speakerName: ch ? ch.name : '▶',
-    color: ch ? ch.color : '#8f7df2',
-    text,
-    image: chatPendingImage,
-    createdAt: nowStr()
-  });
+  addChatMsg(text, chatPendingImage);
   chatPendingImage = '';
-  await saveState();
+  // 저장을 기다리는 동안 이어서 쓴 글이 지워지지 않도록 화면을 먼저 갱신한다
   renderAll();
   document.getElementById('chatTextInput')?.focus();
+  await saveState();
 };
 
 window.createChatRoom = async () => {
@@ -479,6 +459,21 @@ window.renameChatRoom = async (id) => {
   renderAll();
   showToast('대화방 이름이 변경되었습니다.');
 };
+
+// 지금 고른 화자로 현재 대화방에 톡을 추가한다 (톡 게시판 · 미니 톡 공용)
+function addChatMsg(text, image = '') {
+  const ch = state.pair.chars.find(x => x.id === chatSpeakerId);
+  getActiveRoom().messages.push({
+    id: uid('msg'),
+    ownerId: currentOwnerId || '',
+    speakerId: chatSpeakerId,
+    speakerName: ch ? ch.name : '▶',
+    color: ch ? ch.color : '#8f7df2',
+    text,
+    image,
+    createdAt: nowStr()
+  });
+}
 
 // 내가 보낸 톡인지 (보낸 계정 기록이 없는 예전 톡은 내 캐릭터의 말이면 내 것으로 본다)
 function isMyChatMsg(m) {

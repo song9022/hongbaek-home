@@ -39,9 +39,12 @@ function markChatRead(room) {
 
 // 톡 화면을 실제로 보고 있을 때만 읽은 것으로 처리한다
 function markVisibleChatRead() {
-  if (currentTab === 'chat' && document.visibilityState === 'visible') markChatRead(getActiveRoom());
+  if ((currentTab === 'chat' || isMiniChatOpen()) && document.visibilityState === 'visible') markChatRead(getActiveRoom());
 }
-document.addEventListener('visibilitychange', markVisibleChatRead);
+document.addEventListener('visibilitychange', () => {
+  markVisibleChatRead();
+  if (currentTab === 'home' && document.visibilityState === 'visible' && isMiniChatOpen()) renderAll();
+});
 
 function renderChatNotice() {
   return getUnreadChats().map(({ room, msgs }) => {

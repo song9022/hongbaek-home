@@ -87,7 +87,10 @@ window.openGalleryDetail = (id) => {
         ${g.date ? `<time>${esc(g.date.replaceAll('-', '.'))}</time>` : ''}
         ${(g.tags || []).length ? `<div class="gallery-info-tags">${g.tags.map(t => `<span class="tag-chip">#${esc(t)}</span>`).join('')}</div>` : ''}
         ${g.memo ? `<p>${esc(g.memo)}</p>` : ''}
-        <button class="btn btn-sm btn-danger" onclick="deleteGallery('${g.id}')">삭제</button>
+        <div class="btn-row gallery-info-actions">
+          <button class="btn btn-sm" onclick="openGalleryModal('${g.id}')">수정</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteGallery('${g.id}')">삭제</button>
+        </div>
       </div>
     </div>
   `, true);
@@ -111,52 +114,71 @@ document.addEventListener('keydown', (e) => {
   else if (e.key === 'Escape') closeModal();
 });
 
-window.openGalleryModal = () => {
+// id가 있으면 수정, 없으면 새로 올리기
+window.openGalleryModal = (id = '') => {
+  const g = id ? (state.gallery || []).find(x => x.id === id) : null;
+  if (id && !g) return;
   tempGalImg = '';
   openModal(`
     <div class="section-bar">
-      <div class="section-title">갤러리 카드 추가</div>
+      <div class="section-title">${g ? '갤러리 카드 수정' : '갤러리 카드 추가'}</div>
       <button class="btn btn-sm" onclick="closeModal()">닫기</button>
     </div>
     <div class="form-stack">
+      ${g ? `<img src="${g.image}" alt="" style="max-height:180px;max-width:100%;object-fit:contain;border-radius:12px;align-self:flex-start;" />` : ''}
       <div>
-        <label class="form-label">이미지 파일 선택</label>
-        <input class="input" type="file" accept="image/*" onchange="readFileAsDataURL(this.files[0]).then(u => tempGalImg = u)" />
+        <label class="form-label" for="gal_file">${g ? '다른 이미지로 바꾸기 (선택)' : '이미지 파일 선택'}</label>
+        <input class="input" type="file" id="gal_file" accept="image/*" onchange="if(this.files[0]) readFileAsDataURL(this.files[0]).then(u => tempGalImg = u)" />
       </div>
       <div>
-        <label class="form-label">제목</label>
-        <input class="input" id="gal_title" placeholder="그림 제목" />
+        <label class="form-label" for="gal_title">제목</label>
+        <input class="input" id="gal_title" placeholder="그림 제목" value="${esc(g?.title || '')}" />
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-        <div><label class="form-label">날짜</label><input class="input" type="date" id="gal_date" value="${todayYMD()}" /></div>
-        <div><label class="form-label">태그 (쉼표 구분)</label><input class="input" id="gal_tags" placeholder="연성, 커미션, 로그" /></div>
+        <div><label class="form-label" for="gal_date">날짜</label><input class="input" type="date" id="gal_date" value="${esc(g ? g.date || '' : todayYMD())}" /></div>
+        <div><label class="form-label" for="gal_tags">태그 (쉼표 구분)</label><input class="input" id="gal_tags" placeholder="연성, 커미션, 로그" value="${esc((g?.tags || []).join(', '))}" /></div>
       </div>
       <div>
-        <label class="form-label">설명 / 메모</label>
-        <textarea class="textarea" id="gal_memo" placeholder="그림에 대한 메모나 코멘트를 적어보세요..."></textarea>
+        <label class="form-label" for="gal_memo">설명 / 메모</label>
+        <textarea class="textarea" id="gal_memo" placeholder="그림에 대한 메모나 코멘트를 적어보세요...">${esc(g?.memo || '')}</textarea>
       </div>
       <div class="btn-row" style="justify-content:flex-end;">
-        <button class="btn" onclick="closeModal()">취소</button>
-        <button class="btn btn-primary" onclick="saveGallery()">저장</button>
+        <button class="btn" onclick="${g ? `openGalleryDetail('${g.id}')` : 'closeModal()'}">취소</button>
+        <button class="btn btn-primary" onclick="saveGallery('${id}')">저장</button>
       </div>
     </div>
   `);
 };
 
-window.saveGallery = async () => {
-  if (!tempGalImg) return showToast('이미지를 선택하세요.');
-  state.gallery.unshift({
-    id: uid('gal'),
-    title: (document.getElementById('gal_title')?.value || '').trim() || '제목 없음',
-    date: (document.getElementById('gal_date')?.value || '').trim(),
-    tags: (document.getElementById('gal_tags')?.value || '').split(',').map(s => s.trim()).filter(Boolean),
-    memo: (document.getElementById('gal_memo')?.value || '').trim(),
-    image: tempGalImg
-  });
+window.saveGallery = async (id = '') => {
+  const old = id ? (state.gallery || []).find(x => x.id === id) : null;
+  if (id && !old) {
+    closeModal();
+    return showToast('상대가 이미 삭제한 이미지입니다.');
+  }
+  if (!old && !tempGalImg) return showToast('이미지를 선택하세요.');
+  const val = key => (document.getElementById(`gal_${key}`)?.value || '').trim();
+  const data = {
+    title: val('title') || '제목 없음',
+    date: val('date'),
+    tags: val('tags').split(',').map(s => s.trim()).filter(Boolean),
+    memo: val('memo')
+  };
+  if (tempGalImg) data.image = tempGalImg;
+
+  if (old) {
+    Object.assign(old, data);
+    if (data.image) galleryRatios.delete(id);
+  } else {
+    state.gallery.unshift({ id: uid('gal'), ...data });
+  }
+  // 고른 태그가 더는 없으면 전체 보기로 돌아간다
+  if (!state.gallery.some(g => (g.tags || []).includes(galleryTagFilter))) galleryTagFilter = '전체';
   await saveState();
   closeModal();
   renderAll();
-  showToast('갤러리에 추가되었습니다.');
+  if (old) openGalleryDetail(id);
+  showToast(old ? '수정되었습니다.' : '갤러리에 추가되었습니다.');
 };
 
 window.deleteGallery = async (id) => {

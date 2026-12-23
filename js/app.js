@@ -29,6 +29,7 @@ function renderAll() {
   };
 
   (viewMap[currentTab] || renderHome)(root);
+  renderMiniChat();
 }
 
 // 계정 로그인과 데이터 준비가 끝나면 PairSync가 호출한다
