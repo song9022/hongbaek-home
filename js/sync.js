@@ -321,8 +321,15 @@ const PairSync = (() => {
     document.getElementById('syncBackupBtn').onclick = () => exportBackupJson();
     document.getElementById('syncServerBtn').onclick = () => useServer(tree);
     document.getElementById('syncMergeBtn').onclick = () => useServer(
-      SyncCodec.mergeMissing(tree, SyncCodec.encode(state), SyncCodec.encode(createDefaultState()))
+      SyncCodec.mergeMissing(tree, SyncCodec.encode(state), SyncCodec.encode(defaultsWithSamples()))
     );
+  }
+
+  // 합칠 때 예전 예시 항목이 다시 들어오지 않게 한다
+  function defaultsWithSamples() {
+    const def = createDefaultState();
+    for (const x of SAMPLE_ITEMS) x.list(def)?.push({ id: x.id });
+    return def;
   }
 
   function enterApp() {

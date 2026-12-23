@@ -151,7 +151,7 @@ polaroids: [
       {
         id: 'pol_1',
         image: '',
-        caption: '우리의 기록 ♥',
+        caption: '',
         date: todayYMD()
       }
     ],
@@ -161,12 +161,7 @@ polaroids: [
       syncToHome: true,
       bgColor: 'linear-gradient(160deg, #f3ecff 0%, #ffeef7 55%, #e4f3ff 100%)',
       bgImage: '',
-      items: [
-        { id: 'rm_1', name: '초승달', kind: 'emoji', src: '🌙', x: 10, y: 12, w: 11, rot: -8, opacity: 95, flipX: false, locked: false, hidden: false },
-        { id: 'rm_2', name: '소파',   kind: 'emoji', src: '🛋️', x: 38, y: 54, w: 22, rot: 0,  opacity: 100, flipX: false, locked: false, hidden: false },
-        { id: 'rm_3', name: '와인',   kind: 'emoji', src: '🍷', x: 65, y: 62, w: 10, rot: 0,  opacity: 100, flipX: false, locked: false, hidden: false },
-        { id: 'rm_4', name: '화분',   kind: 'emoji', src: '🪴', x: 16, y: 58, w: 13, rot: 0,  opacity: 100, flipX: false, locked: false, hidden: false }
-      ]
+      items: []
     },
     clickers: [
       {
@@ -188,40 +183,13 @@ polaroids: [
       }
     ],
     bgm: {
-      tracks: [
-        { id: 'bgm_1', title: 'YouTube 또는 MP3 링크를 추가해 보세요', artist: 'PLAYLIST', url: '' }
-      ],
-      currentTrackId: 'bgm_1',
+      tracks: [],
+      currentTrackId: '',
       volume: 65,
       loop: true
     },
-    calendarEvents: [
-      { id: 'ev_1', date: '2026-12-15', time: '21:00', color: '#e582a2', title: '홍백 페어홈 오픈', memo: '같이 구경하기!', authorId: 'owner_a' }
-    ],
-    todos: [
-      {
-        id: 'td_1',
-        num: 1,
-        title: '어느 쪽이 좋아? (돗치스키)',
-        kpc: '백기현',
-        pc: '홍사일',
-        link: '',
-        done: true,
-        date: '2026-11-25',
-        memo: 'CoC 7th · 무사 귀환 (보상: 평소보다 귀여워진 백기현)'
-      },
-      {
-        id: 'td_2',
-        num: 2,
-        title: '다음에 같이 갈 시나리오를 추가해 보세요',
-        kpc: '홍사일',
-        pc: '백기현',
-        link: '',
-        done: false,
-        date: '',
-        memo: '일정 조율 예정'
-      }
-    ],
+    calendarEvents: [],
+    todos: [],
     receipt: {
       shopName: 'HONG × BAEK TRPG RECEIPT',
       footerMsg: 'THANK YOU FOR PLAYING TOGETHER ♥'
@@ -236,17 +204,7 @@ polaroids: [
           bgmTitle: '',
           bgmUrl: '',
           sheets: createDefaultCocSheets(),
-          messages: [
-            {
-              id: 'cm_1',
-              type: 'narration',
-              speakerId: 'narration',
-              speakerName: '▶ KP',
-              color: '#8f7df2',
-              text: 'CoC 7th 세션방이 열렸습니다. 왼쪽 시트의 기능치를 클릭하거나 입력창에 /r 1d100, /cc 65 관찰력 처럼 입력해 판정할 수 있어요.',
-              createdAt: nowStr()
-            }
-          ]
+          messages: []
         }
       ]
     },
@@ -286,49 +244,40 @@ polaroids: [
     chatRooms: [
       {
         id: 'room_default',
-        title: '🌙 베란다 밤바람 톡',
-        messages: [
-          { id: 'm1', speakerId: 'narration', speakerName: '▶', color: '#8f7df2', text: '평화로운 밤, 베란다에 선선한 바람이 불어옵니다.', image: '', createdAt: '2026-12-15 02:30' },
-          { id: 'm2', speakerId: 'char_b', speakerName: '백기현', color: '#c4b1a0', text: '가끔 이렇게 밤바람 쐬는 것도 좋네.', image: '', createdAt: '2026-12-15 02:31' },
-          { id: 'm3', speakerId: 'char_a', speakerName: '홍사일', color: '#c32828', text: '형이랑 같이 있으니까 더 좋아요. 와인 한 잔 더 따를까요?', image: '', createdAt: '2026-12-15 02:32' }
-        ]
+        title: '새 대화방',
+        messages: []
       }
     ],
-    aus: [
-      {
-        id: 'au_1',
-        title: '기본 세계관 (본편)',
-        tags: ['현대', '동거', '일상'],
-        cover: '',
-        summary: '두 사람이 함께 살아가는 본편 세계관 설정과 주요 에피소드를 기록합니다.',
-        content: '여기에 AU 세계관 설정, 직업, 만남의 계기, 차이점 등을 자유롭게 적어둘 수 있습니다.'
-      }
-    ],
-    timeline: [
-      {
-        id: 'tl_1',
-        date: '2026-11-25',
-        category: 'TRPG',
-        title: 'CoC 시나리오 「어느 쪽이 좋아?」 (돗치스키)',
-        content: 'KPC 백기현 / PC 홍사일 — 베란다에서 와인을 마시던 밤에 벌어진 기묘한 사건과 무사 귀환.',
-        image: ''
-      }
-    ],
+    aus: [],
+    timeline: [],
     rpLogs: [],
-    ssuls: [
-      {
-        id: 'ssul_1',
-        content: '여기에 짧은 썰이나 대사 조각, 떠올랐던 장면들을 타임라인처럼 편하게 백업해 둘 수 있어요. #홍백 #일상',
-        images: [],
-        pinned: true,
-        likes: 1,
-        liked: false,
-        createdAt: '2026-12-15 02:35'
-      }
-    ],
+    ssuls: [],
     gallery: []
   };
 }
+
+// 예전 버전이 처음에 넣어 두던 예시 항목 (keep: 실제 기록일 수 있어 기본으로 선택하지 않음)
+const SAMPLE_ITEMS = [
+  { id: 'm1',     kind: '실시간 톡',   list: s => s.chatRooms?.find(r => r.id === 'room_default')?.messages },
+  { id: 'm2',     kind: '실시간 톡',   list: s => s.chatRooms?.find(r => r.id === 'room_default')?.messages },
+  { id: 'm3',     kind: '실시간 톡',   list: s => s.chatRooms?.find(r => r.id === 'room_default')?.messages },
+  { id: 'cm_1',   kind: 'CoC 안내문',  list: s => s.coc?.rooms?.find(r => r.id === 'coc_room_1')?.messages },
+  { id: 'ev_1',   kind: '캘린더',      list: s => s.calendarEvents },
+  { id: 'td_2',   kind: 'TRPG 투두',   list: s => s.todos },
+  { id: 'au_1',   kind: 'AU 백업',     list: s => s.aus },
+  { id: 'ssul_1', kind: '썰 피드',     list: s => s.ssuls },
+  { id: 'bgm_1',  kind: '플레이리스트', list: s => s.bgm?.tracks },
+  { id: 'rm_1',   kind: '마이홈',      list: s => s.myroom?.items },
+  { id: 'rm_2',   kind: '마이홈',      list: s => s.myroom?.items },
+  { id: 'rm_3',   kind: '마이홈',      list: s => s.myroom?.items },
+  { id: 'rm_4',   kind: '마이홈',      list: s => s.myroom?.items },
+  { id: 'td_1',   kind: 'TRPG 투두',   list: s => s.todos, keep: true },
+  { id: 'tl_1',   kind: '타임라인',    list: s => s.timeline, keep: true }
+];
+
+const findSampleItems = () => SAMPLE_ITEMS
+  .map(x => ({ ...x, item: x.list(state)?.find(i => i.id === x.id) }))
+  .filter(x => x.item);
 
 function hydrateState(saved) {
   const def = createDefaultState();

@@ -275,6 +275,7 @@ function renderSettings(root) {
             ⬆️ 백업 JSON 불러오기 (기존 파일 호환)
             <input type="file" accept=".json,application/json" style="display:none" onchange="importBackupJson(this)" />
           </label>
+          ${findSampleItems().length ? `<button class="btn" onclick="openSampleCleaner()">🧹 예시 데이터 지우기</button>` : ''}
           <button class="btn btn-danger" onclick="resetAllData()">데이터 초기화</button>
         </div>
       </div>
@@ -951,6 +952,7 @@ function renderSettings(root) {
             ⬆️ 백업 JSON 불러오기 (기존 파일 호환)
             <input type="file" accept=".json,application/json" style="display:none" onchange="importBackupJson(this)" />
           </label>
+          ${findSampleItems().length ? `<button class="btn" onclick="openSampleCleaner()">🧹 예시 데이터 지우기</button>` : ''}
           <button class="btn btn-danger" onclick="resetAllData()">데이터 초기화</button>
         </div>
       </div>
@@ -1349,4 +1351,42 @@ window.resetAllData = async () => {
   await saveState();
   renderAll();
   showToast('초기화되었습니다.');
+};
+
+/* 예전 버전이 넣어 둔 예시 항목을 골라서 지우기 */
+window.openSampleCleaner = () => {
+  const found = findSampleItems();
+  openModal(`
+    <div class="section-bar">
+      <div class="section-title">🧹 예시 데이터 지우기</div>
+      <button class="btn btn-sm" onclick="closeModal()">닫기</button>
+    </div>
+    <p style="font-size:0.84rem;color:var(--text-sub);margin-bottom:12px;">체크한 항목이 두 사람 모두의 페어홈에서 지워집니다. 남기고 싶은 항목은 체크를 풀어 주세요.</p>
+    <div class="form-stack">
+      ${found.map(x => `
+        <label style="display:flex;gap:9px;align-items:flex-start;font-size:0.86rem;cursor:pointer;">
+          <input type="checkbox" class="sample-check" value="${x.id}" ${x.keep ? '' : 'checked'} style="margin-top:4px;" />
+          <span><strong>${x.kind}</strong> · ${esc(String(x.item.title || x.item.name || x.item.text || x.item.content || '').slice(0, 60))}</span>
+        </label>
+      `).join('')}
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button class="btn" onclick="closeModal()">취소</button>
+        <button class="btn btn-danger" onclick="removeSampleItems()">선택 항목 지우기</button>
+      </div>
+    </div>
+  `);
+};
+
+window.removeSampleItems = async () => {
+  const picked = new Set([...document.querySelectorAll('.sample-check:checked')].map(el => el.value));
+  if (!picked.size) return showToast('지울 항목을 선택하세요.');
+  for (const x of findSampleItems()) {
+    if (!picked.has(x.id)) continue;
+    const list = x.list(state);
+    list.splice(list.indexOf(x.item), 1);
+  }
+  await saveState();
+  closeModal();
+  renderAll();
+  showToast('예시 데이터를 지웠습니다.');
 };
