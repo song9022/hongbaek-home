@@ -217,13 +217,7 @@ window.readKakaoFiles = async (files) => {
   const from = merged.msgs[0].day;
   const to = merged.msgs.at(-1).day;
 
-  // 1:1 대화 파일의 제목은 상대 이름이라, 나머지 한 명이 파일을 올린 사람이다
-  const who = {};
-  if (names.length === 2 && names.includes(merged.title)) {
-    const other = state.auth.owners.find(o => o.id !== currentOwnerId);
-    who[currentOwnerId] = names.find(n => n !== merged.title);
-    if (other) who[other.id] = merged.title;
-  }
+  const who = guessKakaoWho(names, merged.title);
   body.innerHTML = `
     <div class="form-stack">
       <div><label class="form-label" for="kk_title">제목</label><input class="input" id="kk_title" value="${esc(merged.title ? `${merged.title} 카톡` : '카톡 대화')}" /></div>
@@ -243,19 +237,54 @@ window.readKakaoFiles = async (files) => {
   countKakaoDraft();
 };
 
-// 누가 누구인지 정해 두면, 보는 사람의 톡이 오른쪽에 나온다
+// 누가 누구인지 정해 두면, 보는 사람의 톡이 오른쪽에 나오고 홈페이지 닉네임으로 보인다
 function kakaoWhoHtml(names, who) {
   return `
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-      ${state.auth.owners.slice(0, 2).map(o => `
-        <div>
-          <label class="form-label" for="kk_who_${o.id}">${esc(o.ownerName)}의 카톡 이름</label>
-          <select class="select" id="kk_who_${o.id}">
-            <option value="">선택 안 함</option>
-            ${names.map(n => `<option value="${esc(n)}" ${who?.[o.id] === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}
-          </select>
-        </div>`).join('')}
+    <div>
+      <div class="form-label">카톡 이름 연결 (대화에서는 홈페이지 닉네임으로 보여요)</div>
+      <div class="kakao-who">
+        ${state.auth.owners.slice(0, 2).map(o => `
+          <div>
+            <select class="select" id="kk_who_${o.id}" aria-label="${esc(o.ownerName)}의 카톡 이름" onchange="pickKakaoWho('${o.id}')">
+              <option value="">카톡 이름 선택</option>
+              ${names.map(n => `<option value="${esc(n)}" ${who?.[o.id] === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}
+            </select>
+            <span>→ <b>${esc(o.ownerName)}</b></span>
+          </div>`).join('')}
+      </div>
     </div>`;
+}
+
+// 두 사람뿐인 대화는 한 명을 고르면 나머지도 정해진다
+window.pickKakaoWho = (ownerId) => {
+  const picked = document.getElementById(`kk_who_${ownerId}`);
+  const other = state.auth.owners.slice(0, 2).find(o => o.id !== ownerId);
+  const rest = other && document.getElementById(`kk_who_${other.id}`);
+  if (!rest || !picked.value) return;
+  const names = [...picked.options].map(x => x.value).filter(Boolean);
+  if (names.length === 2) rest.value = names.find(n => n !== picked.value);
+  else if (rest.value === picked.value) rest.value = '';
+};
+
+// 카톡 이름에 홈페이지 닉네임이나 캐릭터 이름이 들어 있으면 미리 연결해 둔다
+function guessKakaoWho(names, title) {
+  const owners = state.auth.owners.slice(0, 2);
+  const who = {};
+  // 1:1 대화 파일의 제목은 상대 이름이라, 나머지 한 명이 파일을 올린 사람이다
+  if (names.length === 2 && names.includes(title)) {
+    owners.forEach((o) => { who[o.id] = o.id === currentOwnerId ? names.find(n => n !== title) : title; });
+    return who;
+  }
+  for (const o of owners) {
+    const keys = [o.ownerName, getOwnerWithChar(o.id).charObj?.name].filter(Boolean);
+    const hits = names.filter(n => keys.some(key => n.includes(key)));
+    if (hits.length === 1 && !Object.values(who).includes(hits[0])) who[o.id] = hits[0];
+  }
+  const found = owners.filter(o => who[o.id]);
+  if (names.length === 2 && owners.length === 2 && found.length === 1) {
+    who[owners.find(o => o !== found[0]).id] = names.find(n => n !== who[found[0].id]);
+  }
+  return who;
 }
 const readKakaoWho = () => Object.fromEntries(
   state.auth.owners.slice(0, 2).map(o => [o.id, document.getElementById(`kk_who_${o.id}`).value])

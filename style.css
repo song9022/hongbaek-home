@@ -2797,6 +2797,11 @@ TRPG 로그 티켓 목록 (절취선 양 끝의 홈과 옆면 톱니는 마스�
 .kakao-help { font-family: var(--font-ui); font-size: 0.8rem; color: var(--text-sub); }
 .kakao-help summary { cursor: pointer; font-weight: 600; }
 .kakao-help p { margin-top: 8px; line-height: 1.8; }
+.kakao-who { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; }
+.kakao-who > div { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.kakao-who .select { flex: 1; min-width: 0; }
+.kakao-who span { flex-shrink: 0; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-ui); font-size: 0.88rem; }
+@media (max-width: 560px) { .kakao-who { grid-template-columns: 1fr; } }
 .kakao-count { margin-top: 8px; font-family: var(--font-ui); font-size: 0.8rem; color: var(--text-sub); }
 
 .kakao-page { animation: rpPageIn 0.32s ease; }
