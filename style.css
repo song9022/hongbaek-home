@@ -2824,7 +2824,7 @@ body.theme-night .kakao-room { --kk-room: color-mix(in srgb, var(--accent) 9%, #
 .kakao-msg.first { margin-top: 12px; }
 .kakao-msg > div { min-width: 0; max-width: 78%; }
 .kakao-msg.mine { flex-direction: row-reverse; }
-.kakao-face { flex: 0 0 38px; height: 38px; border-radius: 15px; background: center 20% / cover no-repeat; color: #fff; font-weight: 700; line-height: 38px; text-align: center; }
+.kakao-face { flex: 0 0 38px; height: 38px; border-radius: 15px; color: #fff; font-weight: 700; line-height: 38px; text-align: center; }
 .kakao-msg:not(.first) .kakao-face { height: 0; }
 .kakao-msg b { display: block; margin: 0 0 4px 2px; font-size: 0.76rem; font-weight: 600; color: var(--text-sub); }
 .kakao-msg.mine b { margin: 0 2px 4px 0; text-align: right; }

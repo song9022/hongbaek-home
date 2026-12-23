@@ -140,15 +140,13 @@ let kakaoDraft = null; // 가져오기 창에서 읽어 둔 대화
 const kakaoDate = d => (d || '').replaceAll('-', '.');
 const findKakao = id => (state.kakaoLogs || []).find(x => x.id === id);
 
-// 카톡 이름에 연결된 오너의 닉네임 · 프로필 이미지 (연결 안 된 이름은 카톡 이름 그대로)
+// 카톡 이름에 연결된 오너의 닉네임 · 캐릭터 색 (연결 안 된 이름은 카톡 이름 그대로)
 function kakaoPeople(k) {
   const people = {};
-  state.auth.owners.slice(0, 2).forEach((o, i) => {
+  state.auth.owners.slice(0, 2).forEach((o) => {
     const name = k.who?.[o.id];
     if (!name) return;
-    const { charObj } = getOwnerWithChar(o.id);
-    const avatar = charObj?.avatar || '';
-    people[name] = { slot: i, nick: o.ownerName || name, color: charObj?.color || '', avatar: avatar.startsWith('pairblob:') ? '' : avatar };
+    people[name] = { nick: o.ownerName || name, color: getOwnerWithChar(o.id).charObj?.color };
   });
   return people;
 }
@@ -382,11 +380,6 @@ function renderKakaoPage(root, k) {
   const look = JSON.stringify(people);
   if (kakaoView?.src === k.data && kakaoView.me === me && kakaoView.look === look) return; // 읽던 위치를 그대로 둔다
   const keep = kakaoView ? topKakaoIndex() : Number(localStorage.getItem(`pairhome_kakao_pos_${k.id}`)) || 0;
-  // 이미지는 상자에 한 번만 넣고 말풍선들은 그걸 가리킨다 (톡마다 복사하면 무거워진다)
-  for (const slot of [0, 1]) {
-    const p = Object.values(people).find(x => x.slot === slot && x.avatar);
-    box.style.setProperty(`--kk-face-${slot}`, p ? `url(${JSON.stringify(p.avatar)})` : 'none');
-  }
   kakaoView = { id: k.id, src: k.data, msgs: KakaoParser.unpack(k.data), me, people, look, start: 0, end: 0, query: '', hits: [], hit: -1 };
   page.querySelector('#kakaoSearch').value = '';
   page.querySelector('#kakaoHits').textContent = '';
@@ -434,11 +427,10 @@ function kakaoRows(from, to) {
     const first = !same(msgs[i - 1], x);
     const who = people[x.name];
     const nick = who?.nick || x.name;
-    const face = who?.avatar ? `background-image:var(--kk-face-${who.slot})` : `background-color:${esc(who?.color || '#a99fd0')}`;
     const media = KAKAO_MEDIA.test(x.text);
     html += `
       <div class="kakao-msg ${mine ? 'mine' : ''} ${first ? 'first' : ''}" data-i="${i}">
-        <span class="kakao-face" ${first ? `style="${face}"` : ''}>${first && !who?.avatar ? esc([...nick][0]) : ''}</span>
+        <span class="kakao-face" ${first ? `style="background:${esc(who?.color || '#a99fd0')}"` : ''}>${first ? esc([...nick][0]) : ''}</span>
         <div>
           ${first ? `<b>${esc(nick)}</b>` : ''}
           <div class="kakao-line"><p class="${media ? 'media' : ''}">${kakaoText(x.text, query)}</p>${same(x, msgs[i + 1]) ? '' : `<time>${clock(x.time)}</time>`}</div>
