@@ -269,6 +269,7 @@ const PairSync = (() => {
   function fillDefaults() {
     const def = createDefaultState();
     for (const k of Object.keys(def)) if (state[k] === undefined) state[k] = def[k];
+    dropRemovedMenus(state);
   }
 
   /* ---------------- 처음 연결 ---------------- */

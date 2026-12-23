@@ -259,6 +259,7 @@ function renderSidebar() {
       e.preventDefault();
       e.stopPropagation();
       leaveRpPage();
+      leaveKakaoPage();
       currentTab = btn.dataset.id;
       if (isPhoneLayout()) openFolderId = null; // 휴대폰에서는 고르면 메뉴를 접는다
       renderAll();

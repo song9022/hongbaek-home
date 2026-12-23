@@ -12,7 +12,6 @@ const DEFAULT_MENUS = [
   { id: 'todo',     name: 'TRPG 투두',    emoji: '☑️', iconImage: '' },
   { id: 'coc',      name: 'CoC 플레이방', emoji: '🐙', iconImage: '' },
   { id: 'au',       name: 'AU 백업',      emoji: '🌌', iconImage: '' },
-  { id: 'timeline', name: '타임라인',     emoji: '⏳', iconImage: '' },
   { id: 'rp',       name: '롤플 백업',    emoji: '🎲', iconImage: '' },
   { id: 'ssul',     name: '썰 피드',      emoji: '🫧', iconImage: '' },
   { id: 'gallery',  name: '이미지',       emoji: '🎨', iconImage: '' },
@@ -32,7 +31,7 @@ const DEFAULT_MENU_FOLDERS = [
     name: '페어/기록',
     emoji: '🫧',
     iconImage: '',
-    items: ['profile', 'chat', 'ssul', 'gallery', 'au', 'timeline']
+    items: ['profile', 'chat', 'ssul', 'gallery', 'au']
   },
   {
     id: 'fld_trpg',
@@ -249,9 +248,10 @@ polaroids: [
       }
     ],
     aus: [],
-    timeline: [],
+    timeline: [], // 게시판은 없앴지만 예전 기록은 지우지 않고 남겨 둔다
     rpLogs: [],
     ssuls: [],
+    kakaoLogs: [],
     gallery: []
   };
 }
@@ -325,8 +325,18 @@ function hydrateState(saved) {
     : structuredClone(DEFAULT_MENU_FOLDERS);
 
   merged.menuFolders = folders;
+  dropRemovedMenus(merged);
 
   return merged;
+}
+
+// 없앤 게시판이 저장된 메뉴에 남아 있으면 뺀다
+function dropRemovedMenus(s) {
+  const removed = ['timeline'];
+  if (s.menus?.some(m => removed.includes(m.id))) s.menus = s.menus.filter(m => !removed.includes(m.id));
+  for (const f of s.menuFolders || []) {
+    if (f.items?.some(id => removed.includes(id))) f.items = f.items.filter(id => !removed.includes(id));
+  }
 }
 
 let state = createDefaultState();
@@ -341,7 +351,6 @@ let chatPendingImage = '';
 let selectedRoomItemId = null;
 let ssulSearch = '';
 let galleryTagFilter = '전체';
-let timelineCatFilter = '전체';
 let todoFilter = '전체';
 let calViewYear = new Date().getFullYear();
 let calViewMonth = new Date().getMonth();

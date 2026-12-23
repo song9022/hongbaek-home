@@ -3,12 +3,14 @@
    ========================================================================== */
 window.goTab = (id) => {
   leaveRpPage();
+  leaveKakaoPage();
   currentTab = id;
   renderAll();
 };
 
 function renderAll() {
   if (currentTab !== 'rp' && rpPageId) leaveRpPage();
+  if (currentTab !== 'ssul' && kakaoPageId) leaveKakaoPage();
   applyTheme();
   renderSidebar();
   renderHeader();
@@ -23,7 +25,6 @@ function renderAll() {
     todo: renderTodo,
     coc: renderCoc,
     au: renderAU,
-    timeline: renderTimeline,
     rp: renderRp,
     ssul: renderSsul,
     gallery: renderGallery,

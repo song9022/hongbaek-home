@@ -2,16 +2,36 @@
    썰 피드
    ========================================================================== */
 let pendingSsulImages = [];
+let ssulView = localStorage.getItem('pairhome_ssul_view') || 'feed'; // feed(썰 피드) · kakao(카톡 대화)
 
 function renderSsul(root) {
-  const list = [...state.ssuls]
-    .filter(s => !ssulSearch || s.content.toLowerCase().includes(ssulSearch.toLowerCase()))
-    .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+  if (kakaoPageId) {
+    const k = findKakao(kakaoPageId);
+    if (k) return renderKakaoPage(root, k);
+    leaveKakaoPage(); // 읽는 사이 삭제된 대화
+  }
+
+  const tabs = `
+    <div class="ssul-tabs">
+      <button type="button" class="${ssulView === 'feed' ? 'active' : ''}" onclick="setSsulView('feed')">썰 피드 <small>${state.ssuls.length}</small></button>
+      <button type="button" class="${ssulView === 'kakao' ? 'active' : ''}" onclick="setSsulView('kakao')">카톡 대화 <small>${(state.kakaoLogs || []).length}</small></button>
+    </div>`;
+
+  if (ssulView === 'kakao') {
+    root.innerHTML = `
+      <div class="section-bar">
+        ${tabs}
+        <button class="btn btn-primary btn-sm" onclick="openKakaoImport()">+ 카톡 대화 가져오기</button>
+      </div>
+      ${renderKakaoList()}
+    `;
+    return;
+  }
 
   root.innerHTML = `
     <div class="section-bar">
-      <div class="section-title">썰 피드 (${state.ssuls.length})</div>
-      <input class="input" style="max-width:240px;" placeholder="썰 검색 / #태그..." value="${esc(ssulSearch)}" oninput="ssulSearch=this.value;renderAll();" />
+      ${tabs}
+      <input class="input" id="ssulSearchInput" style="max-width:240px;" placeholder="썰 검색 / #태그..." value="${esc(ssulSearch)}" oninput="ssulSearch=this.value;document.getElementById('ssulList').innerHTML=ssulListHtml();" />
     </div>
 
     <div class="glass-box" style="margin-bottom:18px;">
@@ -29,8 +49,15 @@ function renderSsul(root) {
       </div>
     </div>
 
-    <div class="ssul-list">
-      ${list.map(s => `
+    <div class="ssul-list" id="ssulList">${ssulListHtml()}</div>
+  `;
+}
+
+function ssulListHtml() {
+  const list = [...state.ssuls]
+    .filter(s => !ssulSearch || s.content.toLowerCase().includes(ssulSearch.toLowerCase()))
+    .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+  return list.map(s => `
         <div class="ssul-card">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
             <span style="font-family:var(--font-ui);font-size:0.78rem;color:var(--text-muted);">${s.pinned ? '📌 고정됨 · ' : ''}${esc(s.createdAt)}</span>
@@ -46,10 +73,14 @@ function renderSsul(root) {
               ${s.images.map(img => `<img src="${img}" onclick="openLightbox('${img}')" />`).join('')}
             </div>` : ''}
         </div>
-      `).join('') || `<div class="empty-state">등록된 썰이 없습니다.</div>`}
-    </div>
-  `;
+      `).join('') || `<div class="empty-state">${ssulSearch ? '검색 결과가 없습니다.' : '등록된 썰이 없습니다.'}</div>`;
 }
+
+window.setSsulView = (view) => {
+  ssulView = view;
+  localStorage.setItem('pairhome_ssul_view', view);
+  renderAll();
+};
 
 window.attachSsulImgs = async (input) => {
   for (const f of Array.from(input.files || [])) {
