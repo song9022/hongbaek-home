@@ -319,6 +319,7 @@ function renderHome(root) {
   ` : '';
 
   root.innerHTML = `
+    ${renderChatNotice()}
     <div class="home-board-layout">
       <div class="home-canvas-area" id="homeCanvasArea">
         ${renderPolaroidWidget()}

@@ -119,6 +119,8 @@ function renderChat(root) {
     </div>
   `;
 
+  markVisibleChatRead();
+
   const box = root.querySelector('#chatMessagesBox');
   if (box) box.scrollTop = box.scrollHeight;
 
@@ -351,6 +353,8 @@ function renderChat(root) {
       </div>
     </div>
   `;
+
+  markVisibleChatRead();
 
   const box = root.querySelector('#chatMessagesBox');
   if (box) box.scrollTop = box.scrollHeight;
