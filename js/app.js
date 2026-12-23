@@ -2,11 +2,13 @@
    메인 라우터 & 초기 실행
    ========================================================================== */
 window.goTab = (id) => {
+  leaveRpPage();
   currentTab = id;
   renderAll();
 };
 
 function renderAll() {
+  if (currentTab !== 'rp' && rpPageId) leaveRpPage();
   applyTheme();
   renderSidebar();
   renderHeader();

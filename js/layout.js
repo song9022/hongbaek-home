@@ -258,6 +258,7 @@ function renderSidebar() {
     btn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
+      leaveRpPage();
       currentTab = btn.dataset.id;
       renderAll();
     });

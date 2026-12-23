@@ -5,6 +5,11 @@ let tempRpThumb = '';
 let tempRpHtml = '';
 
 function renderRp(root) {
+  if (rpPageId) {
+    const r = state.rpLogs.find(x => x.id === rpPageId);
+    if (r) return renderRpPage(root, r);
+    leaveRpPage(); // 읽는 사이 삭제된 로그
+  }
   root.innerHTML = `
     <div class="section-bar">
       <div class="section-title">롤플 / TRPG HTML 로그 백업 (${state.rpLogs.length})</div>
@@ -88,22 +93,156 @@ window.saveRp = async () => {
   showToast('로그가 백업되었습니다.');
 };
 
-window.openRpViewer = (id) => {
-  const r = state.rpLogs.find(x => x.id === id);
-  if (!r) return;
-  if (r.password) {
-    const entered = prompt('비밀번호를 입력하세요:');
-    if (entered !== r.password) return showToast('비밀번호가 일치하지 않습니다.');
+/* ---------------- 로그 읽기 페이지 (목록 자리에 그대로 펼쳐진다) ---------------- */
+let rpPageId = '';       // 지금 읽는 로그 (비어 있으면 목록)
+let rpUnlockedId = '';   // 비밀번호를 맞힌 로그
+let rpListScroll = 0;    // 목록으로 돌아갈 때 되돌릴 위치
+let rpHistoryLength = 0;
+
+function renderRpPage(root, r) {
+  const locked = r.password && rpUnlockedId !== r.id;
+  const head = `
+    <button type="button" class="btn btn-sm" onclick="closeRpPage()">← 목록으로</button>
+    <div class="rp-page-title">
+      <span class="ticket-system">${esc(r.system || 'TRPG')}</span>
+      <h2>${esc(r.title)}</h2>
+      ${r.date ? `<time>${esc(r.date.replaceAll('-', '.'))}</time>` : ''}
+      ${r.summary ? `<p>${esc(r.summary)}</p>` : ''}
+    </div>`;
+  const kind = locked ? 'locked' : 'open';
+
+  // 상대가 다른 곳을 고쳐 다시 그려질 때 읽던 로그가 처음부터 다시 열리지 않게 한다
+  let page = root.querySelector('.rp-page');
+  if (!page || page.dataset.id !== r.id || page.dataset.kind !== kind) {
+    root.innerHTML = `
+      <article class="rp-page" data-id="${esc(r.id)}" data-kind="${kind}">
+        <header class="rp-page-head"></header>
+        ${locked ? `
+          <form class="rp-lock" onsubmit="event.preventDefault(); unlockRpPage(this.elements.pw)">
+            <strong>비밀번호가 있는 로그예요</strong>
+            <input class="input" type="password" name="pw" placeholder="비밀번호" aria-label="비밀번호" autocomplete="off" />
+            <button class="btn btn-primary">입장하기</button>
+          </form>
+        ` : `
+          <div class="rp-page-log"></div>
+          <div class="rp-page-foot"><button type="button" class="btn" onclick="closeRpPage()">← 목록으로</button></div>
+        `}
+      </article>
+    `;
+    page = root.querySelector('.rp-page');
   }
-  openModal(`
-    <div class="section-bar">
-      <div class="section-title">${esc(r.title)} <span class="tag-chip">${esc(r.system || 'TRPG')}</span></div>
-      <button class="btn btn-sm" onclick="closeModal()">닫기</button>
-    </div>
-    <iframe class="rp-iframe" id="rpViewerFrame" sandbox="allow-same-origin"></iframe>
-  `, true);
-  document.getElementById('rpViewerFrame').srcdoc = r.htmlContent || '<p style="padding:20px;">내용이 없습니다.</p>';
+  const headEl = page.querySelector('.rp-page-head');
+  if (headEl._html !== head) headEl.innerHTML = headEl._html = head;
+  if (locked) return;
+
+  const html = r.htmlContent || '<p style="padding:20px;">내용이 없습니다.</p>';
+  const box = page.querySelector('.rp-page-log');
+  if (box._html === html) return;
+  box._html = html;
+  const frame = document.createElement('iframe');
+  frame.className = 'rp-page-frame';
+  frame.title = r.title;
+  frame.setAttribute('sandbox', 'allow-same-origin');
+  frame.addEventListener('load', () => fitRpFrame(frame));
+  frame.srcdoc = html;
+  box.replaceChildren(frame);
+}
+
+// 로그 길이만큼 틀을 늘려, 안쪽 스크롤 없이 페이지 전체가 이어서 내려가게 한다
+function fitRpFrame(frame) {
+  const doc = frame.contentDocument;
+  if (!doc?.documentElement) return;
+  const fit = () => {
+    if (!frame.isConnected) return;
+    const y = window.scrollY;
+    const page = doc.documentElement;
+    page.style.overflow = '';
+    frame.style.height = `${window.innerHeight}px`;
+    const full = Math.max(window.innerHeight * 0.6, page.scrollHeight);
+    frame.style.height = `${full}px`;
+    // 화면 높이(vh)로 꾸민 로그는 틀을 늘리면 같이 늘어난다
+    const extra = page.scrollHeight - full;
+    if (extra > 100) frame.style.height = `${window.innerHeight * 0.85}px`; // 표지 등이 커지면 안쪽 스크롤로 둔다
+    else if (extra > 0) page.style.overflow = 'hidden'; // 여백만 조금 넘친 경우
+    if (window.scrollY !== y) window.scrollTo(0, y);
+  };
+  let timer = 0;
+  const later = () => { clearTimeout(timer); timer = setTimeout(fit, 80); };
+  fit();
+  doc.addEventListener('load', later, true); // 늦게 뜨는 그림
+  doc.addEventListener('toggle', later, true); // 접기/펼치기
+  // 로그 안의 목차 링크는 바깥 페이지를 그 위치로 내린다
+  doc.addEventListener('click', (e) => {
+    const hash = e.target.closest?.('a[href^="#"]')?.getAttribute('href').slice(1);
+    if (hash === undefined) return;
+    e.preventDefault();
+    let name = hash;
+    try { name = decodeURIComponent(hash); } catch {}
+    const target = name ? doc.getElementById(name) || doc.getElementsByName(name)[0] : doc.documentElement;
+    if (!target) return;
+    target.scrollIntoView();
+    if (frame.clientHeight > window.innerHeight) {
+      window.scrollTo(0, window.scrollY + frame.getBoundingClientRect().top + target.getBoundingClientRect().top - 12);
+    }
+  });
+  doc.fonts?.ready.then(later);
+  let width = frame.clientWidth;
+  new ResizeObserver(() => {
+    if (frame.clientWidth === width) return;
+    width = frame.clientWidth;
+    later();
+  }).observe(frame);
+}
+
+window.openRpViewer = (id) => {
+  if (!state.rpLogs.some(x => x.id === id)) return;
+  rpListScroll = window.scrollY;
+  rpPageId = id;
+  rpUnlockedId = '';
+  // 브라우저·휴대폰의 뒤로 가기로도 목록에 돌아올 수 있게 한다
+  history.pushState({ rp: id }, '');
+  rpHistoryLength = history.length;
+  renderAll();
+  window.scrollTo(0, 0);
+  document.querySelector('.rp-lock input')?.focus();
 };
+
+window.unlockRpPage = (input) => {
+  const r = state.rpLogs.find(x => x.id === rpPageId);
+  if (!r) return;
+  if (input.value !== r.password) {
+    input.select();
+    return showToast('비밀번호가 일치하지 않습니다.');
+  }
+  rpUnlockedId = r.id;
+  renderAll();
+};
+
+// 읽기 페이지 상태만 정리한다 (다른 메뉴로 옮길 때도 쓴다)
+function leaveRpPage() {
+  rpPageId = '';
+  rpUnlockedId = '';
+  if (history.state?.rp) history.replaceState(null, '');
+}
+
+window.closeRpPage = () => {
+  // 로그 안의 링크로 기록이 늘지 않았다면 뒤로 가기와 똑같이 움직인다
+  if (history.state?.rp && history.length === rpHistoryLength) return history.back();
+  leaveRpPage();
+  renderAll();
+  window.scrollTo(0, rpListScroll);
+};
+
+window.addEventListener('popstate', (e) => {
+  if (!getCurrentOwner()) return;
+  const id = e.state?.rp || '';
+  if (!id && !rpPageId) return;
+  rpUnlockedId = '';
+  rpPageId = id;
+  if (id) currentTab = 'rp';
+  renderAll();
+  window.scrollTo(0, id ? 0 : rpListScroll);
+});
 
 window.deleteRp = async (id) => {
   if (!confirm('이 로그를 삭제할까요?')) return;

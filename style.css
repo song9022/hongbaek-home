@@ -1210,7 +1210,6 @@ body.theme-night .receipt-widget { background: rgba(246, 243, 255, 0.92); color:
 .modal-backdrop.open { display: flex; }
 .modal-box { width: min(760px, 100%); max-height: 90vh; overflow-y: auto; background: var(--card-bg-strong); border-radius: 24px; padding: 24px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25); }
 .modal-box.wide { width: min(980px, 100%); }
-.rp-iframe { width: 100%; height: 74vh; border: none; border-radius: 16px; background: #fff; }
 .form-stack { display: flex; flex-direction: column; gap: 12px; }
 .form-label { display: block; font-family: var(--font-ui); font-size: 0.8rem; font-weight: 600; color: var(--text-sub); margin-bottom: 5px; }
 
@@ -2590,3 +2589,17 @@ TRPG 로그 티켓 목록 (절취선 양 끝의 홈과 옆면 톱니는 마스�
   .ticket-meta { gap: 12px; font-size: 0.7rem; }
   .ticket-stub { padding: 18px 10px 10px; }
 }
+
+/* 로그 읽기 페이지 */
+.rp-page { animation: rpPageIn 0.32s ease; }
+@keyframes rpPageIn { from { opacity: 0; transform: translateY(14px); } }
+.rp-page-title { display: flex; flex-direction: column; gap: 6px; max-width: 760px; margin: 22px auto 26px; text-align: center; }
+.rp-page-title h2 { font-size: 1.65rem; line-height: 1.4; word-break: break-word; }
+.rp-page-title time { font-family: var(--font-ui); font-size: 0.8rem; color: var(--text-muted); }
+.rp-page-title p { color: var(--text-sub); font-size: 0.9rem; line-height: 1.7; }
+.rp-page-title .ticket-system { color: var(--accent); }
+.rp-page-frame { display: block; width: 100%; height: 70vh; border: none; border-radius: 16px; background: #fff; }
+.rp-page-foot { display: flex; justify-content: center; margin-top: 24px; }
+.rp-lock { display: flex; flex-direction: column; gap: 12px; max-width: 320px; margin: 40px auto; text-align: center; }
+@media (max-width: 560px) { .rp-page-title h2 { font-size: 1.3rem; } }
+@media (prefers-reduced-motion: reduce) { .rp-page { animation: none; } }
