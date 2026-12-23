@@ -165,26 +165,17 @@ function renderKakao(root) {
   `;
 }
 
-// 카드에 보여 줄 첫 대화 몇 줄 (긴 대화를 그릴 때마다 다시 읽지 않도록 기억해 둔다)
-const kakaoPeeks = new Map();
-function kakaoPeek(k) {
-  if (!k.data || k.data.startsWith('pairblob:')) return [];
-  const saved = kakaoPeeks.get(k.id);
-  if (saved?.src === k.data) return saved.lines;
-  let lines = [];
-  try {
-    const picked = [];
-    for (const x of KakaoParser.unpack(k.data)) {
-      if (!x.name || KAKAO_MEDIA.test(x.text) || /^https?:\S+$/.test(x.text)) continue;
-      picked.push({ name: x.name, text: x.text.replace(/\s+/g, ' ').slice(0, 60) });
-      if (picked.length === 4) break;
-    }
-    lines = picked;
-  } catch (err) {
-    console.error('[kakao]', err);
-  }
-  kakaoPeeks.set(k.id, { src: k.data, lines });
-  return lines;
+// 두 사람의 캐릭터 색을 입힌 말풍선 친구들 (대화 내용은 목록에 보여 주지 않는다)
+function kakaoBuddies(colors) {
+  const face = (x, y) => `
+    <g class="face"><circle cx="${x - 11}" cy="${y}" r="2.7"/><circle cx="${x + 11}" cy="${y}" r="2.7"/><path d="M${x - 5} ${y + 4}q2.5 3.5 5 0q2.5 3.5 5 0"/></g>
+    <g class="blush"><ellipse cx="${x - 19}" cy="${y + 6}" rx="4.5" ry="2.8"/><ellipse cx="${x + 19}" cy="${y + 6}" rx="4.5" ry="2.8"/></g>`;
+  return `
+    <svg class="kakao-buddies" viewBox="0 0 200 110" aria-hidden="true">
+      <g class="buddy one" style="--c:${esc(colors[0])}"><path d="M56 16c-24 0-40 14-40 32 0 11 6 20 15 26l-4 15 17-9c4 .7 8 1 12 1 24 0 40-14 40-33S80 16 56 16z"/>${face(56, 46)}</g>
+      <g class="buddy two" style="--c:${esc(colors[1])}"><path d="M144 28c-24 0-40 14-40 32s16 33 40 33c4 0 8-.3 12-1l17 9-4-15c9-6 15-15 15-26 0-18-16-32-40-32z"/>${face(144, 58)}</g>
+      <path class="heart" d="M100 26c-3-6-12-5-12 2 0 6 7 9 12 14 5-5 12-8 12-14 0-7-9-8-12-2z"/>
+    </svg>`;
 }
 
 function renderKakaoList() {
@@ -193,19 +184,13 @@ function renderKakaoList() {
     <div class="kakao-list">
       ${list.map((k) => {
         const people = kakaoPeople(k);
-        const me = k.who?.[currentOwnerId] || '';
         const names = k.names || [];
+        const colors = [0, 1].map(n => people[names[n]]?.color || (n ? '#a9c7f0' : '#f0a9c0'));
         return `
         <article class="kakao-card">
-          <button type="button" class="kakao-card-main" onclick="openKakaoPage('${k.id}')" aria-label="${esc(k.title)} 열기">
-            <span class="kakao-peek" aria-hidden="true">
-              ${kakaoPeek(k).map(x => `<span class="${x.name === me ? 'mine' : ''}">${esc(x.text)}</span>`).join('') || '<span>…</span>'}
-            </span>
+          <button type="button" class="kakao-card-main" onclick="openKakaoPage('${k.id}')">
+            <span class="kakao-card-top">${kakaoBuddies(colors)}</span>
             <span class="kakao-card-info">
-              <span class="kakao-card-faces">${names.slice(0, 3).map((n) => {
-                const nick = people[n]?.nick || n;
-                return `<i style="background:${esc(people[n]?.color || '#a99fd0')}">${esc([...nick][0] || '?')}</i>`;
-              }).join('')}</span>
               <strong>${esc(k.title)}</strong>
               <small>${esc(names.map(n => people[n]?.nick || n).join(', '))}</small>
               <small>${kakaoDate(k.from)}${k.to !== k.from ? ` ~ ${kakaoDate(k.to)}` : ''}</small>

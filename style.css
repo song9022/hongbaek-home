@@ -2780,14 +2780,15 @@ TRPG 로그 티켓 목록 (절취선 양 끝의 홈과 옆면 톱니는 마스�
 .kakao-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; max-width: 1180px; }
 .kakao-card { display: flex; flex-direction: column; border-radius: 26px; overflow: hidden; background: var(--card-bg-strong); box-shadow: 0 10px 28px rgba(124, 108, 192, 0.13); transition: transform 0.25s ease, box-shadow 0.25s ease; }
 .kakao-card-main { flex: 1; display: flex; flex-direction: column; padding: 0; border: none; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.kakao-peek { position: relative; display: flex; flex-direction: column; justify-content: flex-start; gap: 8px; height: 186px; padding: 18px 16px 0; overflow: hidden; background: var(--kk-room); font-family: var(--font-ui); }
-.kakao-peek::after { content: ''; position: absolute; inset: auto 0 0; height: 64px; background: linear-gradient(transparent, var(--kk-room)); }
-.kakao-peek span { flex-shrink: 0; align-self: flex-start; max-width: 80%; padding: 7px 12px; border-radius: 4px 14px 14px 14px; background: var(--kk-other); font-size: 0.8rem; line-height: 1.45; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; box-shadow: 0 1px 3px rgba(62, 50, 104, 0.1); }
-.kakao-peek span.mine { align-self: flex-end; border-radius: 14px 4px 14px 14px; background: var(--kk-mine); }
-.kakao-card-info { position: relative; display: block; width: 100%; padding: 34px 20px 14px; }
-.kakao-card-faces { position: absolute; top: -21px; left: 18px; display: flex; }
-.kakao-card-faces i { width: 44px; height: 44px; border: 3px solid var(--kk-ring, #fff); border-radius: 17px; color: #fff; font-family: var(--font-ui); font-style: normal; font-weight: 700; line-height: 38px; text-align: center; }
-.kakao-card-faces i + i { margin-left: -9px; }
+.kakao-card-top { display: flex; align-items: flex-end; justify-content: center; height: 168px; background: radial-gradient(color-mix(in srgb, var(--kk-other) 75%, transparent) 3.5px, transparent 4px) 0 0 / 26px 26px, radial-gradient(color-mix(in srgb, var(--kk-other) 75%, transparent) 3.5px, transparent 4px) 13px 13px / 26px 26px, var(--kk-room); }
+.kakao-buddies { width: 214px; margin-bottom: 14px; overflow: visible; }
+.buddy { transition: transform 0.35s cubic-bezier(0.3, 1.8, 0.5, 1); }
+.buddy > path { fill: color-mix(in srgb, var(--c) 42%, #fff); stroke: #fff; stroke-width: 4; stroke-linejoin: round; }
+.buddy .face { fill: #54476e; stroke: none; }
+.buddy .face path { fill: none; stroke: #54476e; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.buddy .blush { fill: #ff8fa8; opacity: 0.55; }
+.kakao-buddies .heart { fill: var(--accent); stroke: #fff; stroke-width: 3; transform-origin: 100px 30px; transition: transform 0.35s cubic-bezier(0.3, 1.8, 0.5, 1); }
+.kakao-card-info { display: block; width: 100%; padding: 18px 20px 14px; text-align: center; }
 .kakao-card-info strong, .kakao-card-info small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kakao-card-info strong { font-size: 1.14rem; line-height: 1.4; }
 .kakao-card-info small { margin-top: 3px; font-family: var(--font-ui); font-size: 0.79rem; color: var(--text-sub); }
@@ -2801,6 +2802,11 @@ TRPG 로그 티켓 목록 (절취선 양 끝의 홈과 옆면 톱니는 마스�
 .kakao-add svg { width: 56px; height: 56px; margin-bottom: 4px; fill: none; stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .kakao-add small { font-size: 0.78rem; line-height: 1.6; color: var(--text-sub); }
 .kakao-card-main:focus-visible, .kakao-add:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; border-radius: 26px; }
+@media (hover: hover) {
+  .kakao-card:hover .one { transform: translate(4px, -5px); }
+  .kakao-card:hover .two { transform: translate(-4px, -5px); }
+  .kakao-card:hover .heart { transform: translateY(-6px) scale(1.25); }
+}
 @media (hover: hover) { .kakao-card:hover { transform: translateY(-4px); box-shadow: 0 18px 38px rgba(124, 108, 192, 0.24); } }
 .kakao-help { font-family: var(--font-ui); font-size: 0.8rem; color: var(--text-sub); }
 .kakao-help summary { cursor: pointer; font-weight: 600; }
@@ -2815,7 +2821,6 @@ TRPG 로그 티켓 목록 (절취선 양 끝의 홈과 옆면 톱니는 마스�
 .kakao-page { animation: rpPageIn 0.32s ease; }
 /* 테마를 바꾸면 말풍선 색도 따라간다 */
 .kakao-room, .kakao-card { --kk-room: color-mix(in srgb, var(--accent) 16%, #fff); --kk-mine: color-mix(in srgb, var(--accent) 40%, #fff); --kk-other: #fff; --kk-label: color-mix(in srgb, var(--accent) 26%, #fff); }
-body.theme-night .kakao-card { --kk-ring: #2b2550; }
 body.theme-night .kakao-room, body.theme-night .kakao-card { --kk-room: color-mix(in srgb, var(--accent) 9%, #1d1936); --kk-mine: color-mix(in srgb, var(--accent) 45%, #1d1936); --kk-other: #38315f; --kk-label: #2f2953; color-scheme: dark; }
 .kakao-room { display: flex; flex-direction: column; max-width: 760px; height: calc(100vh - 230px); height: calc(100dvh - 230px); min-height: 460px; margin: 12px auto 0; border-radius: 24px; overflow: hidden; background: var(--kk-room); color: var(--text-main); font-family: var(--font-ui); box-shadow: 0 16px 40px rgba(74, 60, 130, 0.18); }
 .kakao-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; padding: 12px 16px; background: var(--card-bg-strong); }
