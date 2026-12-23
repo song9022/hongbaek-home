@@ -1084,21 +1084,33 @@ body.theme-night .receipt-widget { background: rgba(246, 243, 255, 0.92); color:
 .gallery-tags button.active { background: var(--accent); color: #fff; font-weight: 700; }
 
 /* 줄마다 높이가 맞도록 비율만큼 너비를 나눠 갖는다 */
-.gallery-wall { --row: 230px; display: flex; flex-wrap: wrap; gap: 20px 16px; }
+.gallery-wall { --row: 250px; display: flex; flex-wrap: wrap; gap: 14px; }
 .gallery-wall::after { content: ''; flex: 100000 1 0; min-width: 0; }
-.gallery-item { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; flex: calc(var(--ratio) * 100) 1 calc(var(--row) * var(--ratio) + 16px); min-width: 0; max-width: min(100%, calc(var(--row) * 1.5 * var(--ratio) + 16px)); padding: 8px 8px 11px; border: none; border-radius: 16px; background: var(--card-bg-strong); color: inherit; text-align: left; cursor: pointer; box-shadow: 0 6px 20px rgba(124, 108, 192, 0.12); transition: transform 0.22s ease, box-shadow 0.22s ease; }
-.gallery-item:hover, .gallery-item:focus-visible { transform: translateY(-4px); box-shadow: 0 16px 34px rgba(124, 108, 192, 0.24); outline: none; }
-.gallery-frame { display: block; aspect-ratio: var(--ratio); border-radius: 10px; overflow: hidden; background: var(--accent-soft); }
-.gallery-frame img { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; display: block; transition: transform 0.35s ease; }
-.gallery-item:hover .gallery-frame img { transform: scale(1.03); }
-.gallery-caption { display: block; padding: 9px 4px 0; }
-.gallery-caption strong, .gallery-caption small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.gallery-caption strong { font-family: var(--font-main); font-size: 0.92rem; }
-.gallery-caption small { min-height: 1.5em; margin-top: 2px; font-family: var(--font-ui); font-size: 0.7rem; line-height: 1.5; color: var(--text-muted); }
+.gallery-item { display: block; flex: calc(var(--ratio) * 100) 1 calc(var(--row) * var(--ratio)); min-width: 0; max-width: min(100%, calc(var(--row) * 1.5 * var(--ratio))); padding: 0; border: none; border-radius: 18px; background: none; cursor: pointer; box-shadow: 0 8px 22px rgba(124, 108, 192, 0.16); transition: transform 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease; }
+.is-entering .gallery-item { animation: galleryIn 0.45s ease backwards; }
+.gallery-item:nth-child(2) { animation-delay: 0.05s; }
+.gallery-item:nth-child(3) { animation-delay: 0.1s; }
+.gallery-item:nth-child(4) { animation-delay: 0.15s; }
+.gallery-item:nth-child(n+5) { animation-delay: 0.2s; }
+@keyframes galleryIn { from { opacity: 0; transform: translateY(12px); } }
+.gallery-frame { position: relative; display: block; aspect-ratio: var(--ratio); border-radius: 18px; overflow: hidden; background: var(--accent-soft); }
+.gallery-frame::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45); transition: box-shadow 0.3s ease; }
+.gallery-frame img { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; display: block; transition: transform 0.6s ease; }
+/* 마우스를 올린 그림만 또렷하게 띄운다 */
+@media (hover: hover) {
+  .gallery-wall:hover .gallery-item:not(:hover) { opacity: 0.62; }
+  .gallery-item:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(124, 108, 192, 0.34); }
+  .gallery-item:hover .gallery-frame img { transform: scale(1.05); }
+  .gallery-item:hover .gallery-frame::after { box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.85); }
+}
+.gallery-item:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .is-entering .gallery-item { animation: none; } }
 
 .gallery-detail { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 22px; }
 .gallery-stage { position: relative; display: flex; align-items: center; justify-content: center; height: min(70vh, 640px); border-radius: 16px; overflow: hidden; background: var(--accent-soft); }
-.gallery-stage img { max-width: 100%; max-height: 100%; object-fit: contain; cursor: zoom-in; }
+.gallery-stage-img { position: relative; max-width: 100%; max-height: 100%; object-fit: contain; cursor: zoom-in; filter: drop-shadow(0 10px 28px rgba(30, 24, 56, 0.35)); }
+/* 남는 자리는 같은 그림을 흐리게 깔아 채운다 */
+.gallery-stage-bg { position: absolute; inset: -30px; width: calc(100% + 60px); height: calc(100% + 60px); object-fit: cover; filter: blur(26px) brightness(0.9) saturate(1.1); opacity: 0.75; }
 .gallery-arrow { position: absolute; top: 50%; width: 40px; height: 40px; margin-top: -20px; border: none; border-radius: 50%; background: rgba(255, 255, 255, 0.86); color: #3e3758; font-size: 22px; line-height: 1; cursor: pointer; box-shadow: 0 4px 14px rgba(62, 55, 88, 0.2); }
 .gallery-arrow.prev { left: 12px; }
 .gallery-arrow.next { right: 12px; }

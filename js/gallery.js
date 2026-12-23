@@ -13,6 +13,8 @@ const getGalleryList = () => (state.gallery || []).filter(
 function renderGallery(root) {
   const tags = ['전체', ...new Set((state.gallery || []).flatMap(g => g.tags || []))];
   const list = getGalleryList();
+  // 등장 효과는 게시판에 들어오거나 태그를 바꿀 때만 (상대 수정으로 다시 그릴 때는 생략)
+  const entering = root.querySelector('.gallery-wall')?.dataset.tag !== galleryTagFilter;
 
   root.innerHTML = `
     <div class="section-bar">
@@ -29,14 +31,10 @@ function renderGallery(root) {
     ` : ''}
 
     ${list.length ? `
-      <div class="gallery-wall">
+      <div class="gallery-wall ${entering ? 'is-entering' : ''}" data-tag="${esc(galleryTagFilter)}">
         ${list.map(g => `
           <button type="button" class="gallery-item" style="--ratio:${galleryRatios.get(g.id) || 1}" data-id="${g.id}" onclick="openGalleryDetail('${g.id}')">
             <span class="gallery-frame"><img src="${g.image}" alt="${esc(g.title)}" /></span>
-            <span class="gallery-caption">
-              <strong>${esc(g.title)}</strong>
-              <small>${esc([g.date?.replaceAll('-', '.'), ...(g.tags || []).map(t => `#${t}`)].filter(Boolean).join('  '))}</small>
-            </span>
           </button>
         `).join('')}
       </div>
@@ -72,7 +70,8 @@ window.openGalleryDetail = (id) => {
   openModal(`
     <div class="gallery-detail" data-id="${g.id}">
       <div class="gallery-stage">
-        <img src="${g.image}" alt="${esc(g.title)}" onclick="zoomGalleryImage('${g.id}')" title="클릭하면 크게 봅니다" />
+        <img class="gallery-stage-bg" src="${g.image}" alt="" aria-hidden="true" />
+        <img class="gallery-stage-img" src="${g.image}" alt="${esc(g.title)}" onclick="zoomGalleryImage('${g.id}')" title="클릭하면 크게 봅니다" />
         ${many ? `
           <button type="button" class="gallery-arrow prev" onclick="stepGallery(-1)" aria-label="이전 이미지">‹</button>
           <button type="button" class="gallery-arrow next" onclick="stepGallery(1)" aria-label="다음 이미지">›</button>
