@@ -2463,3 +2463,20 @@ body.theme-night .sync-gate { background: rgba(18, 15, 36, 0.95); }
 .menu-emoji-grid button { height: 42px; border: 2px solid transparent; border-radius: 11px; background: var(--soft-bg); font-size: 21px; cursor: pointer; }
 .menu-emoji-grid button:hover, .menu-emoji-grid button.active { border-color: var(--accent); }
 @media (max-width: 960px) { .menu-row-grip { display: none; } }
+
+/* 왼쪽 메뉴 아이콘 크기 (폴더 > 안쪽 메뉴) */
+.sidebar { --nav-folder-size: 44px; --nav-item-size: 36px; }
+.nav-folder-btn { width: 60px; height: 54px; flex-shrink: 0; }
+.nav-folder-items .nav-btn, .sidebar > .nav-btn { width: 52px; height: 44px; padding: 0; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+img.nav-folder-icon { width: var(--nav-folder-size); height: var(--nav-folder-size); object-fit: contain; }
+span.nav-folder-icon { font-size: calc(var(--nav-folder-size) * 0.8); line-height: 1; }
+.nav-icon-img { width: var(--nav-item-size); height: var(--nav-item-size); object-fit: contain; }
+.nav-icon-emoji { font-size: calc(var(--nav-item-size) * 0.8); line-height: 1; }
+/* 세로가 짧은 화면에서는 로고를 줄여 메뉴가 잘리지 않게 한다 */
+@media (min-width: 961px) and (max-height: 800px) {
+  .nav-logo-btn, #sidebarLogoBtn { width: 112px; height: 112px; margin-bottom: 12px; font-size: 56px; }
+}
+@media (max-width: 960px) {
+  .nav-logo-btn, #sidebarLogoBtn { width: 76px; height: 76px; margin-bottom: 0; font-size: 46px; }
+  .sidebar { align-items: flex-start; }
+}

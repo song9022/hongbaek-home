@@ -171,8 +171,8 @@ function renderSidebar() {
     const hasActive = childMenus.some(m => m.id === currentTab);
     const isOpen = openFolderId === fld.id;
     const fldIcon = fld.iconImage
-      ? `<img src="${fld.iconImage}" alt="${esc(fld.name)}" style="width:24px;height:24px;object-fit:contain;" />`
-      : `<span style="font-size:21px;line-height:1;">${esc(fld.emoji || '📁')}</span>`;
+      ? `<img class="nav-folder-icon" src="${fld.iconImage}" alt="${esc(fld.name)}" />`
+      : `<span class="nav-folder-icon">${esc(fld.emoji || '📁')}</span>`;
 
     const itemsHtml = childMenus.map(m => `
       <button
