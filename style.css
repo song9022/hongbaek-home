@@ -2788,7 +2788,7 @@ TRPG 로그 티켓 목록 (절취선 양 끝의 홈과 옆면 톱니는 마스�
 .kakao-card { display: flex; align-items: center; gap: 12px; padding: 12px 16px 12px 12px; border-radius: 20px; background: var(--card-bg-strong); box-shadow: var(--shadow-soft); transition: transform 0.2s ease; }
 .kakao-card:hover { transform: translateY(-2px); }
 .kakao-card-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; border: none; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.kakao-card-main svg { flex: 0 0 50px; width: 50px; height: 50px; }
+.kakao-card-main svg { flex: 0 0 50px; width: 50px; height: 50px; border-radius: 16px; background: var(--accent-grad); }
 .kakao-card-main span { min-width: 0; }
 .kakao-card-main strong, .kakao-card-main small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kakao-card-main strong { font-size: 1.02rem; }
@@ -2800,22 +2800,25 @@ TRPG 로그 티켓 목록 (절취선 양 끝의 홈과 옆면 톱니는 마스�
 .kakao-count { margin-top: 8px; font-family: var(--font-ui); font-size: 0.8rem; color: var(--text-sub); }
 
 .kakao-page { animation: rpPageIn 0.32s ease; }
-.kakao-room { display: flex; flex-direction: column; max-width: 760px; height: calc(100vh - 230px); height: calc(100dvh - 230px); min-height: 460px; margin: 12px auto 0; border-radius: 24px; overflow: hidden; background: #ccd9ec; color: #2f2a40; font-family: var(--font-ui); box-shadow: 0 16px 40px rgba(74, 60, 130, 0.18); }
-.kakao-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; padding: 12px 16px; background: rgba(255, 255, 255, 0.72); }
+/* 테마를 바꾸면 말풍선 색도 따라간다 */
+.kakao-room { --kk-room: color-mix(in srgb, var(--accent) 16%, #fff); --kk-mine: color-mix(in srgb, var(--accent) 40%, #fff); --kk-other: #fff; --kk-label: color-mix(in srgb, var(--accent) 26%, #fff); }
+body.theme-night .kakao-room { --kk-room: color-mix(in srgb, var(--accent) 9%, #1d1936); --kk-mine: color-mix(in srgb, var(--accent) 45%, #1d1936); --kk-other: #38315f; --kk-label: #2f2953; color-scheme: dark; }
+.kakao-room { display: flex; flex-direction: column; max-width: 760px; height: calc(100vh - 230px); height: calc(100dvh - 230px); min-height: 460px; margin: 12px auto 0; border-radius: 24px; overflow: hidden; background: var(--kk-room); color: var(--text-main); font-family: var(--font-ui); box-shadow: 0 16px 40px rgba(74, 60, 130, 0.18); }
+.kakao-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; padding: 12px 16px; background: var(--card-bg-strong); }
 .kakao-title { min-width: 0; }
 .kakao-title strong, .kakao-title small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.kakao-title small { margin-top: 2px; font-size: 0.72rem; color: #655f7c; }
+.kakao-title small { margin-top: 2px; font-size: 0.72rem; color: var(--text-sub); }
 .kakao-tools { display: flex; flex-wrap: wrap; gap: 6px; }
-.kakao-tools input { height: 34px; padding: 0 10px; border: none; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 0.8rem; outline: none; }
+.kakao-tools input { height: 34px; padding: 0 10px; border: none; border-radius: 10px; background: var(--kk-other); color: inherit; font: inherit; font-size: 0.8rem; outline: none; }
 .kakao-tools input:focus { box-shadow: 0 0 0 2px var(--accent); }
 .kakao-search { display: flex; align-items: center; gap: 4px; }
 .kakao-search input { width: 150px; }
-.kakao-search span { min-width: 34px; font-size: 0.72rem; text-align: center; color: #655f7c; }
-.kakao-search button { width: 30px; height: 34px; border: none; border-radius: 9px; background: #fff; color: #655f7c; font-size: 0.66rem; cursor: pointer; }
+.kakao-search span { min-width: 34px; font-size: 0.72rem; text-align: center; color: var(--text-sub); }
+.kakao-search button { width: 30px; height: 34px; border: none; border-radius: 9px; background: var(--kk-other); color: var(--text-sub); font-size: 0.66rem; cursor: pointer; }
 .kakao-scroll { position: relative; flex: 1; min-height: 0; overflow-y: auto; overflow-anchor: none; padding: 8px 16px 20px; outline: none; }
-.kakao-wait { padding: 80px 0; text-align: center; color: #655f7c; }
+.kakao-wait { padding: 80px 0; text-align: center; color: var(--text-sub); }
 .kakao-day { margin: 18px 0 12px; text-align: center; }
-.kakao-day span, .kakao-notice { padding: 5px 14px; border-radius: 999px; background: rgba(62, 70, 104, 0.2); font-size: 0.74rem; }
+.kakao-day span, .kakao-notice { padding: 5px 14px; border-radius: 999px; background: var(--kk-label); font-size: 0.74rem; }
 .kakao-notice { width: fit-content; max-width: 90%; margin: 10px auto; text-align: center; white-space: pre-wrap; }
 .kakao-msg { display: flex; gap: 9px; margin-top: 4px; }
 .kakao-msg.first { margin-top: 12px; }
@@ -2823,17 +2826,17 @@ TRPG 로그 티켓 목록 (절취선 양 끝의 홈과 옆면 톱니는 마스�
 .kakao-msg.mine { justify-content: flex-end; }
 .kakao-face { flex: 0 0 38px; height: 38px; border-radius: 15px; color: #fff; font-weight: 700; line-height: 38px; text-align: center; }
 .kakao-msg:not(.first) .kakao-face { height: 0; }
-.kakao-msg b { display: block; margin: 0 0 4px 2px; font-size: 0.76rem; font-weight: 600; color: #554f6d; }
+.kakao-msg b { display: block; margin: 0 0 4px 2px; font-size: 0.76rem; font-weight: 600; color: var(--text-sub); }
 .kakao-line { display: flex; align-items: flex-end; gap: 6px; }
 .mine .kakao-line { flex-direction: row-reverse; }
-.kakao-line p { min-width: 0; padding: 8px 12px; border-radius: 16px; background: #fff; font-size: 0.9rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; box-shadow: 0 1px 3px rgba(62, 70, 104, 0.12); }
+.kakao-line p { min-width: 0; padding: 8px 12px; border-radius: 16px; background: var(--kk-other); font-size: 0.9rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; box-shadow: 0 1px 3px rgba(62, 50, 104, 0.12); }
 .first .kakao-line p { border-top-left-radius: 5px; }
-.mine .kakao-line p { background: #ffe45c; }
+.mine .kakao-line p { background: var(--kk-mine); }
 .mine.first .kakao-line p { border-top-left-radius: 16px; border-top-right-radius: 5px; }
 .kakao-line p.media { opacity: 0.75; font-size: 0.8rem; font-style: italic; }
-.kakao-line a { color: #3564b8; }
-.kakao-line time { flex-shrink: 0; font-size: 0.66rem; color: #5d6784; white-space: nowrap; }
-.kakao-room mark { border-radius: 4px; background: #ff9f6b; color: inherit; }
+.kakao-line a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.kakao-line time { flex-shrink: 0; font-size: 0.66rem; color: var(--text-sub); white-space: nowrap; }
+.kakao-room mark { border-radius: 4px; background: var(--accent); color: #fff; }
 .kakao-msg.hit p, .kakao-notice.hit { outline: 2.5px solid var(--accent); }
 @media (max-width: 860px) {
   .kakao-room { height: calc(100vh - 210px); height: calc(100dvh - 210px); min-height: 380px; border-radius: 20px; }

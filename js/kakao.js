@@ -147,7 +147,7 @@ function renderKakaoList() {
       ${list.map(k => `
         <article class="kakao-card">
           <button type="button" class="kakao-card-main" onclick="openKakaoPage('${k.id}')">
-            <svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="15" fill="#ffe45c"/><path d="M24 12c-7.7 0-14 4.8-14 10.8 0 3.9 2.6 7.3 6.6 9.2l-1.200 5 5.700-3.500c.9.1 1.900.2 2.900.2 7.700 0 14-4.900 14-10.900S31.700 12 24 12z" fill="#4a3b2a"/></svg>
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 12c-7.7 0-14 4.8-14 10.8 0 3.9 2.6 7.3 6.6 9.2l-1.200 5 5.700-3.500c.9.1 1.900.2 2.900.2 7.700 0 14-4.900 14-10.900S31.700 12 24 12z" fill="#fff"/></svg>
             <span>
               <strong>${esc(k.title)}</strong>
               <small>${kakaoDate(k.from)}${k.to !== k.from ? ` ~ ${kakaoDate(k.to)}` : ''} · 톡 ${(k.count || 0).toLocaleString()}개</small>
