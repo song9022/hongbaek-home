@@ -165,19 +165,6 @@ function renderKakao(root) {
   `;
 }
 
-// 두 사람의 캐릭터 색을 입힌 말풍선 친구들 (대화 내용은 목록에 보여 주지 않는다)
-function kakaoBuddies(colors) {
-  const face = (x, y) => `
-    <g class="face"><circle cx="${x - 11}" cy="${y}" r="2.7"/><circle cx="${x + 11}" cy="${y}" r="2.7"/><path d="M${x - 5} ${y + 4}q2.5 3.5 5 0q2.5 3.5 5 0"/></g>
-    <g class="blush"><ellipse cx="${x - 19}" cy="${y + 6}" rx="4.5" ry="2.8"/><ellipse cx="${x + 19}" cy="${y + 6}" rx="4.5" ry="2.8"/></g>`;
-  return `
-    <svg class="kakao-buddies" viewBox="0 0 200 110" aria-hidden="true">
-      <g class="buddy one" style="--c:${esc(colors[0])}"><path d="M56 16c-24 0-40 14-40 32 0 11 6 20 15 26l-4 15 17-9c4 .7 8 1 12 1 24 0 40-14 40-33S80 16 56 16z"/>${face(56, 46)}</g>
-      <g class="buddy two" style="--c:${esc(colors[1])}"><path d="M144 28c-24 0-40 14-40 32s16 33 40 33c4 0 8-.3 12-1l17 9-4-15c9-6 15-15 15-26 0-18-16-32-40-32z"/>${face(144, 58)}</g>
-      <path class="heart" d="M100 26c-3-6-12-5-12 2 0 6 7 9 12 14 5-5 12-8 12-14 0-7-9-8-12-2z"/>
-    </svg>`;
-}
-
 function renderKakaoList() {
   const list = state.kakaoLogs || [];
   return `
@@ -185,16 +172,12 @@ function renderKakaoList() {
       ${list.map((k) => {
         const people = kakaoPeople(k);
         const names = k.names || [];
-        const colors = [0, 1].map(n => people[names[n]]?.color || (n ? '#a9c7f0' : '#f0a9c0'));
         return `
         <article class="kakao-card">
           <button type="button" class="kakao-card-main" onclick="openKakaoPage('${k.id}')">
-            <span class="kakao-card-top">${kakaoBuddies(colors)}</span>
-            <span class="kakao-card-info">
-              <strong>${esc(k.title)}</strong>
-              <small>${esc(names.map(n => people[n]?.nick || n).join(', '))}</small>
-              <small>${kakaoDate(k.from)}${k.to !== k.from ? ` ~ ${kakaoDate(k.to)}` : ''}</small>
-            </span>
+            <strong>${esc(k.title)}</strong>
+            <small>${kakaoDate(k.from)}${k.to !== k.from ? ` ~ ${kakaoDate(k.to)}` : ''}</small>
+            <span class="kakao-names">${names.map(n => `<i style="--c:${esc(people[n]?.color || '#a99fd0')}">${esc(people[n]?.nick || n)}</i>`).join('')}</span>
           </button>
           <div class="kakao-card-foot">
             <span>톡 ${(k.count || 0).toLocaleString()}개</span>
@@ -204,8 +187,7 @@ function renderKakaoList() {
         </article>`;
       }).join('')}
       <button type="button" class="kakao-add" onclick="openKakaoImport()">
-        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 9C14 9 6 15.3 6 23.2c0 5 3.4 9.5 8.5 12L13 42l7.600-4.600c1.100.1 2.200.2 3.400.2 10 0 18-6.400 18-14.400S34 9 24 9z"/><path d="M24 17v12M18 23h12"/></svg>
-        <b>${list.length ? '새 대화 가져오기' : '첫 카톡 대화를 가져와 보세요'}</b>
+        <b>+ ${list.length ? '새 대화 가져오기' : '첫 카톡 대화 가져오기'}</b>
         <small>카카오톡에서 내보낸 파일을 올리면<br/>채팅방처럼 정리해 드려요</small>
       </button>
     </div>`;

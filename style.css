@@ -2777,37 +2777,29 @@ TRPG 로그 티켓 목록 (절취선 양 끝의 홈과 옆면 톱니는 마스�
 /* ==========================================================================
    카톡 백업
    ========================================================================== */
-.kakao-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; max-width: 1180px; }
-.kakao-card { display: flex; flex-direction: column; border-radius: 26px; overflow: hidden; background: var(--card-bg-strong); box-shadow: 0 10px 28px rgba(124, 108, 192, 0.13); transition: transform 0.25s ease, box-shadow 0.25s ease; }
-.kakao-card-main { flex: 1; display: flex; flex-direction: column; padding: 0; border: none; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.kakao-card-top { display: flex; align-items: flex-end; justify-content: center; height: 168px; background: radial-gradient(color-mix(in srgb, var(--kk-other) 75%, transparent) 3.5px, transparent 4px) 0 0 / 26px 26px, radial-gradient(color-mix(in srgb, var(--kk-other) 75%, transparent) 3.5px, transparent 4px) 13px 13px / 26px 26px, var(--kk-room); }
-.kakao-buddies { width: 214px; margin-bottom: 14px; overflow: visible; }
-.buddy { transition: transform 0.35s cubic-bezier(0.3, 1.8, 0.5, 1); }
-.buddy > path { fill: color-mix(in srgb, var(--c) 42%, #fff); stroke: #fff; stroke-width: 4; stroke-linejoin: round; }
-.buddy .face { fill: #54476e; stroke: none; }
-.buddy .face path { fill: none; stroke: #54476e; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.buddy .blush { fill: #ff8fa8; opacity: 0.55; }
-.kakao-buddies .heart { fill: var(--accent); stroke: #fff; stroke-width: 3; transform-origin: 100px 30px; transition: transform 0.35s cubic-bezier(0.3, 1.8, 0.5, 1); }
-.kakao-card-info { display: block; width: 100%; padding: 18px 20px 14px; text-align: center; }
-.kakao-card-info strong, .kakao-card-info small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.kakao-card-info strong { font-size: 1.14rem; line-height: 1.4; }
-.kakao-card-info small { margin-top: 3px; font-family: var(--font-ui); font-size: 0.79rem; color: var(--text-sub); }
-.kakao-card-foot { display: flex; align-items: center; gap: 4px; margin: 0 20px; padding: 9px 0 12px; border-top: 1px solid var(--accent-soft); font-family: var(--font-ui); font-size: 0.78rem; }
-.kakao-card-foot span { margin-right: auto; font-weight: 700; color: var(--accent); }
-.kakao-card-foot button { min-height: 32px; padding: 0 9px; border: none; border-radius: 9px; background: none; color: var(--text-sub); font: inherit; cursor: pointer; }
-.kakao-card-foot button:hover { background: var(--accent-soft); }
+/* 카드 자체가 말풍선 모양 (아래 꼬리는 ::after) */
+.kakao-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 30px 22px; max-width: 1180px; }
+.kakao-card { position: relative; display: flex; flex-direction: column; border-radius: 28px; background: var(--kk-card); filter: drop-shadow(0 8px 14px rgba(124, 108, 192, 0.14)); transition: transform 0.25s ease; }
+.kakao-card { --kk-card: color-mix(in srgb, var(--accent) 20%, #fff); }
+body.theme-night .kakao-card { --kk-card: color-mix(in srgb, var(--accent) 17%, #1d1936); }
+.kakao-card::after { content: ''; position: absolute; left: 34px; bottom: -13px; width: 26px; height: 14px; background: var(--kk-card); clip-path: polygon(0 0, 100% 0, 12% 100%); }
+.kakao-card-main { flex: 1; display: block; min-width: 0; padding: 24px 24px 16px; border: none; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.kakao-card-main strong, .kakao-card-main small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kakao-card-main strong { font-size: 1.25rem; line-height: 1.4; }
+.kakao-card-main small { margin-top: 3px; font-family: var(--font-ui); font-size: 0.8rem; color: var(--text-sub); }
+.kakao-names { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+.kakao-names i { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 5px 13px 5px 10px; border-radius: 999px; background: var(--card-bg-strong); font-family: var(--font-ui); font-size: 0.8rem; font-style: normal; font-weight: 600; }
+.kakao-names i::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+.kakao-card-foot { display: flex; align-items: center; gap: 4px; padding: 0 16px 14px 24px; font-family: var(--font-ui); font-size: 0.8rem; }
+.kakao-card-foot span { margin-right: auto; color: var(--text-sub); }
+.kakao-card-foot button { min-height: 32px; padding: 0 10px; border: none; border-radius: 999px; background: none; color: var(--text-sub); font: inherit; cursor: pointer; }
+.kakao-card-foot button:hover { background: var(--card-bg-strong); }
 .kakao-card-foot .danger { color: var(--danger); }
-.kakao-add { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 230px; padding: 24px; border: 2px dashed color-mix(in srgb, var(--accent) 42%, transparent); border-radius: 26px; background: var(--soft-bg); color: inherit; font-family: var(--font-ui); cursor: pointer; transition: background 0.2s ease, border-color 0.2s ease; }
-.kakao-add:hover { border-color: var(--accent); background: var(--accent-soft); }
-.kakao-add svg { width: 56px; height: 56px; margin-bottom: 4px; fill: none; stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.kakao-add { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; min-height: 178px; padding: 22px; border: 2px dashed color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 28px; background: none; color: inherit; font-family: var(--font-ui); cursor: pointer; transition: background 0.2s ease; }
+.kakao-add:hover { background: var(--accent-soft); }
 .kakao-add small { font-size: 0.78rem; line-height: 1.6; color: var(--text-sub); }
-.kakao-card-main:focus-visible, .kakao-add:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; border-radius: 26px; }
-@media (hover: hover) {
-  .kakao-card:hover .one { transform: translate(4px, -5px); }
-  .kakao-card:hover .two { transform: translate(-4px, -5px); }
-  .kakao-card:hover .heart { transform: translateY(-6px) scale(1.25); }
-}
-@media (hover: hover) { .kakao-card:hover { transform: translateY(-4px); box-shadow: 0 18px 38px rgba(124, 108, 192, 0.24); } }
+.kakao-card-main:focus-visible, .kakao-add:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; border-radius: 28px; }
+@media (hover: hover) { .kakao-card:hover { transform: translateY(-4px) rotate(-0.6deg); } }
 .kakao-help { font-family: var(--font-ui); font-size: 0.8rem; color: var(--text-sub); }
 .kakao-help summary { cursor: pointer; font-weight: 600; }
 .kakao-help p { margin-top: 8px; line-height: 1.8; }
@@ -2820,8 +2812,8 @@ TRPG 로그 티켓 목록 (절취선 양 끝의 홈과 옆면 톱니는 마스�
 
 .kakao-page { animation: rpPageIn 0.32s ease; }
 /* 테마를 바꾸면 말풍선 색도 따라간다 */
-.kakao-room, .kakao-card { --kk-room: color-mix(in srgb, var(--accent) 16%, #fff); --kk-mine: color-mix(in srgb, var(--accent) 40%, #fff); --kk-other: #fff; --kk-label: color-mix(in srgb, var(--accent) 26%, #fff); }
-body.theme-night .kakao-room, body.theme-night .kakao-card { --kk-room: color-mix(in srgb, var(--accent) 9%, #1d1936); --kk-mine: color-mix(in srgb, var(--accent) 45%, #1d1936); --kk-other: #38315f; --kk-label: #2f2953; color-scheme: dark; }
+.kakao-room { --kk-room: color-mix(in srgb, var(--accent) 16%, #fff); --kk-mine: color-mix(in srgb, var(--accent) 40%, #fff); --kk-other: #fff; --kk-label: color-mix(in srgb, var(--accent) 26%, #fff); }
+body.theme-night .kakao-room { --kk-room: color-mix(in srgb, var(--accent) 9%, #1d1936); --kk-mine: color-mix(in srgb, var(--accent) 45%, #1d1936); --kk-other: #38315f; --kk-label: #2f2953; color-scheme: dark; }
 .kakao-room { display: flex; flex-direction: column; max-width: 760px; height: calc(100vh - 230px); height: calc(100dvh - 230px); min-height: 460px; margin: 12px auto 0; border-radius: 24px; overflow: hidden; background: var(--kk-room); color: var(--text-main); font-family: var(--font-ui); box-shadow: 0 16px 40px rgba(74, 60, 130, 0.18); }
 .kakao-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; padding: 12px 16px; background: var(--card-bg-strong); }
 .kakao-title { min-width: 0; }
@@ -2870,7 +2862,7 @@ body.theme-night .kakao-room, body.theme-night .kakao-card { --kk-room: color-mi
   .kakao-search button { height: 38px; }
   .kakao-scroll { padding: 6px 10px 18px; }
 }
-@media (max-width: 560px) { .kakao-list { grid-template-columns: minmax(0, 1fr); } .kakao-add { min-height: 170px; } }
+@media (max-width: 560px) { .kakao-list { grid-template-columns: minmax(0, 1fr); } .kakao-add { min-height: 130px; } }
 @media (prefers-reduced-motion: reduce) { .kakao-page { animation: none; } }
 
 /* ==========================================================================
