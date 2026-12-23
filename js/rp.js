@@ -103,6 +103,7 @@ function renderRpPage(root, r) {
   const locked = r.password && rpUnlockedId !== r.id;
   const head = `
     <button type="button" class="btn btn-sm" onclick="closeRpPage()">← 목록으로</button>
+    ${r.image ? `<img class="rp-page-cover" src="${r.image}" alt="${esc(r.title)}" />` : ''}
     <div class="rp-page-title">
       <span class="ticket-system">${esc(r.system || 'TRPG')}</span>
       <h2>${esc(r.title)}</h2>

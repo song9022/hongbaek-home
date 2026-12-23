@@ -2593,6 +2593,7 @@ TRPG 로그 티켓 목록 (절취선 양 끝의 홈과 옆면 톱니는 마스�
 /* 로그 읽기 페이지 */
 .rp-page { animation: rpPageIn 0.32s ease; }
 @keyframes rpPageIn { from { opacity: 0; transform: translateY(14px); } }
+.rp-page-cover { display: block; max-width: 100%; max-height: 50vh; margin: 18px auto 0; border-radius: 18px; box-shadow: 0 14px 34px rgba(124, 108, 192, 0.22); }
 .rp-page-title { display: flex; flex-direction: column; gap: 6px; max-width: 760px; margin: 22px auto 26px; text-align: center; }
 .rp-page-title h2 { font-size: 1.65rem; line-height: 1.4; word-break: break-word; }
 .rp-page-title time { font-family: var(--font-ui); font-size: 0.8rem; color: var(--text-muted); }
