@@ -10,7 +10,7 @@ function renderSsul(root) {
 
   root.innerHTML = `
     <div class="section-bar">
-      <div class="section-title">🫧 썰 피드 (${state.ssuls.length})</div>
+      <div class="section-title">썰 피드 (${state.ssuls.length})</div>
       <input class="input" style="max-width:240px;" placeholder="썰 검색 / #태그..." value="${esc(ssulSearch)}" oninput="ssulSearch=this.value;renderAll();" />
     </div>
 

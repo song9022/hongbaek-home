@@ -7,7 +7,7 @@ let tempRpHtml = '';
 function renderRp(root) {
   root.innerHTML = `
     <div class="section-bar">
-      <div class="section-title">🎲 롤플 / TRPG HTML 로그 백업 (${state.rpLogs.length})</div>
+      <div class="section-title">롤플 / TRPG HTML 로그 백업 (${state.rpLogs.length})</div>
       <button class="btn btn-primary btn-sm" onclick="openRpModal()">+ HTML 로그 추가</button>
     </div>
     ${state.rpLogs.length ? `
@@ -88,7 +88,7 @@ window.openRpViewer = (id) => {
   }
   openModal(`
     <div class="section-bar">
-      <div class="section-title">🎲 ${esc(r.title)} <span class="tag-chip">${esc(r.system || 'TRPG')}</span></div>
+      <div class="section-title">${esc(r.title)} <span class="tag-chip">${esc(r.system || 'TRPG')}</span></div>
       <button class="btn btn-sm" onclick="closeModal()">닫기</button>
     </div>
     <iframe class="rp-iframe" id="rpViewerFrame" sandbox="allow-same-origin"></iframe>

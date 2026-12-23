@@ -22,7 +22,7 @@ function renderAU(root) {
 
   root.innerHTML = `
     <div class="section-bar">
-      <div class="section-title">🌌 AU 아카이브 (${list.length})</div>
+      <div class="section-title">AU 아카이브 (${list.length})</div>
       <div class="btn-row">
         <button class="btn btn-primary btn-sm" onclick="openAuModal()">+ 새 AU 추가</button>
       </div>
@@ -91,7 +91,7 @@ function renderAuDetailPage(root, a) {
       <div class="section-bar au-detail-topbar">
         <div class="btn-row" style="align-items:center;">
           <button class="btn btn-sm" onclick="backToAuList()">← AU 목록</button>
-          <div class="section-title" style="margin:0;">🌌 ${esc(a.title)}</div>
+          <div class="section-title" style="margin:0;">${esc(a.title)}</div>
         </div>
         <div class="btn-row">
           <button class="btn btn-sm" onclick="openAuModal('${a.id}')">수정</button>

@@ -11,7 +11,7 @@ function renderTimeline(root) {
 
   root.innerHTML = `
     <div class="section-bar">
-      <div class="section-title">⏳ 타임라인 (${list.length})</div>
+      <div class="section-title">타임라인 (${list.length})</div>
       <div class="btn-row">
         ${cats.map(c => `<button class="btn btn-sm ${timelineCatFilter===c?'btn-primary':''}" onclick="setTimelineCat('${esc(c)}')">${esc(c)}</button>`).join('')}
         <button class="btn btn-primary btn-sm" onclick="openTimelineModal()">+ 사건 추가</button>

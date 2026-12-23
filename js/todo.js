@@ -14,7 +14,7 @@ function renderTodo(root) {
 
   root.innerHTML = `
     <div class="section-bar">
-      <div class="section-title">☑️ TRPG 시나리오 To-do (${doneCount}/${all.length} 완주)</div>
+      <div class="section-title">TRPG 시나리오 To-do (${doneCount}/${all.length} 완주)</div>
       <div class="btn-row">
         ${['전체', '진행예정', '완주완료'].map(f => `
           <button class="btn btn-sm ${todoFilter === f ? 'btn-primary' : ''}" onclick="setTodoFilter('${f}')">${f}</button>
@@ -203,7 +203,7 @@ function renderTodo(root) {
 
   root.innerHTML = `
     <div class="section-bar">
-      <div class="section-title">☑️ TRPG 시나리오 To-do (${doneCount}/${all.length} 완주)</div>
+      <div class="section-title">TRPG 시나리오 To-do (${doneCount}/${all.length} 완주)</div>
       <div class="btn-row">
         ${['전체', '진행예정', '완주완료'].map(f => `
           <button class="btn btn-sm ${todoFilter === f ? 'btn-primary' : ''}" onclick="setTodoFilter('${f}')">${f}</button>

@@ -63,7 +63,7 @@ function renderChat(root) {
   root.innerHTML = `
     <div class="section-bar">
       <div class="section-title">
-        💬 실시간 캐릭터 대화 게시판
+        실시간 캐릭터 대화 게시판
         ${activeOwner ? `<span class="tag-chip">접속: ${esc(activeOwner.ownerName)}</span>` : ''}
       </div>
       <div class="btn-row">
@@ -298,7 +298,7 @@ function renderChat(root) {
   root.innerHTML = `
     <div class="section-bar">
       <div class="section-title">
-        💬 실시간 캐릭터 대화 게시판
+        실시간 캐릭터 대화 게시판
         ${activeOwner ? `<span class="tag-chip">접속: ${esc(activeOwner.ownerName)}</span>` : ''}
       </div>
       <div class="btn-row">

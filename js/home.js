@@ -120,8 +120,12 @@ function renderRailBgm() {
   `;
 }
 
+const RECEIPT_MAX_TODOS = 10;
+
 function renderReceiptWidget() {
-  const todos = [...(state.todos || [])].sort((a, b) => (a.num || 0) - (b.num || 0));
+  // 최근에 추가한 것부터, 완료한 것은 뒤로
+  const todos = [...(state.todos || [])].reverse().sort((a, b) => !!a.done - !!b.done);
+  const shown = todos.slice(0, RECEIPT_MAX_TODOS);
 
   return `
     <div class="borderless-widget">
@@ -134,7 +138,7 @@ function renderReceiptWidget() {
           ${esc(state.receipt?.shopName || 'HONG × BAEK TODO RECEIPT')}
         </div>
         <div class="receipt-dash"></div>
-        ${todos.length ? todos.map(t => `
+        ${shown.length ? shown.map(t => `
           <div class="receipt-row" onclick="goTab('todo')" title="클릭해서 To-do 게시판으로 이동">
             <div style="min-width:0;flex:1;">
               <div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;${t.done ? 'text-decoration:line-through;opacity:0.65;' : ''}">
@@ -149,6 +153,9 @@ function renderReceiptWidget() {
             등록된 To-do 항목이 없습니다.
           </div>
         `}
+        ${todos.length > shown.length ? `
+          <div style="text-align:center;padding:6px 4px 0;font-size:0.7rem;opacity:0.72;cursor:pointer;" onclick="goTab('todo')">외 ${todos.length - shown.length}개 더 보기</div>
+        ` : ''}
         <div class="receipt-dash"></div>
         <div style="display:flex;justify-content:space-between;font-size:0.7rem;font-weight:700;">
           <span>DONE / TOTAL</span>
@@ -164,6 +171,12 @@ function renderReceiptWidget() {
 }
 
 let activePolaroidIdx = 0;
+
+// 고른 폴라로이드를 이 기기에 기억한다 (순서가 바뀌어도 같은 사진이 나오도록 id로 저장)
+function setActivePolaroid(idx) {
+  activePolaroidIdx = idx;
+  localStorage.setItem('pairhome_polaroid_id', state.polaroids[idx]?.id || '');
+}
 
 function renderSinglePolaroidCard(p, realIdx, roleClass) {
   const list = state.polaroids || [];
@@ -230,6 +243,8 @@ function renderPolaroidWidget() {
   const list = state.polaroids || [];
   if (!list.length) return '';
 
+  const savedIdx = list.findIndex(p => p.id === localStorage.getItem('pairhome_polaroid_id'));
+  if (savedIdx >= 0) activePolaroidIdx = savedIdx;
   if (activePolaroidIdx >= list.length) activePolaroidIdx = 0;
   if (activePolaroidIdx < 0) activePolaroidIdx = list.length - 1;
 
@@ -260,12 +275,12 @@ function renderPolaroidWidget() {
 window.stepPolaroid = (delta) => {
   const len = state.polaroids?.length || 0;
   if (!len) return;
-  activePolaroidIdx = (activePolaroidIdx + delta + len) % len;
+  setActivePolaroid((activePolaroidIdx + delta + len) % len);
   renderAll();
 };
 
 window.selectPolaroid = (idx) => {
-  activePolaroidIdx = idx;
+  setActivePolaroid(idx);
   renderAll();
 };
 
@@ -274,7 +289,7 @@ window.uploadPolaroidImg = async (idx, input) => {
   if (!f) return;
   state.polaroids[idx].image = await readFileAsDataURL(f);
   if (!state.polaroids[idx].date) state.polaroids[idx].date = todayYMD();
-  activePolaroidIdx = idx;
+  setActivePolaroid(idx);
   await saveState();
   renderAll();
   showToast('폴라로이드 사진이 등록되었습니다.');
@@ -293,16 +308,14 @@ window.addPolaroidCard = async () => {
     caption: '',
     date: todayYMD()
   });
-  activePolaroidIdx = state.polaroids.length - 1;
+  setActivePolaroid(state.polaroids.length - 1);
   await saveState();
   renderAll();
 };
 
 window.deletePolaroidCard = async (idx) => {
   state.polaroids.splice(idx, 1);
-  if (activePolaroidIdx >= state.polaroids.length) {
-    activePolaroidIdx = Math.max(0, state.polaroids.length - 1);
-  }
+  if (idx === activePolaroidIdx) setActivePolaroid(Math.max(0, Math.min(idx, state.polaroids.length - 1)));
   await saveState();
   renderAll();
 };

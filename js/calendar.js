@@ -451,7 +451,7 @@ window.openShiftDayDetailModal = (dateKey) => {
 
   openModal(`
     <div class="section-bar">
-      <div class="section-title">📅 ${esc(dateKey)}${dow ? ` (${dow})` : ''}</div>
+      <div class="section-title">${esc(dateKey)}${dow ? ` (${dow})` : ''}</div>
       <button class="btn btn-sm" onclick="closeModal()">닫기</button>
     </div>
 
@@ -532,7 +532,7 @@ window.openShiftEventModal = (dateKey = '', eventId = '', suggestedMemo = '') =>
 
   openModal(`
     <div class="section-bar">
-      <div class="section-title">${eventId ? '약속 수정' : '📅 새 약속 / 일정 잡기'}</div>
+      <div class="section-title">${eventId ? '약속 수정' : '새 약속 / 일정 잡기'}</div>
       <button class="btn btn-sm" onclick="closeModal()">닫기</button>
     </div>
     <div class="form-stack">
@@ -647,7 +647,7 @@ function renderCalendar(root) {
         <div class="btn-row" style="align-items:center;">
           <button class="btn btn-sm" onclick="shiftCalMoveMonth(-1)">◀</button>
           <div class="section-title" style="margin:0;min-width:138px;justify-content:center;">
-            📅 ${shiftCalYear}년 ${shiftCalMonth + 1}월
+            ${shiftCalYear}년 ${shiftCalMonth + 1}월
           </div>
           <button class="btn btn-sm" onclick="shiftCalMoveMonth(1)">▶</button>
           <button class="btn btn-sm" onclick="shiftCalGoToday()">오늘</button>

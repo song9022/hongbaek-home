@@ -245,7 +245,7 @@ window.onBgmFilePick = async (input) => {
 window.openBgmAddModal = () => {
   openModal(`
     <div class="section-bar">
-      <div class="section-title">🎵 BGM 추가</div>
+      <div class="section-title">BGM 추가</div>
       <button class="btn btn-sm" onclick="closeModal()">닫기</button>
     </div>
     <div class="form-stack">

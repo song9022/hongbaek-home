@@ -8,7 +8,7 @@ function renderSettings(root) {
 
   root.innerHTML = `
     <div class="section-bar">
-      <div class="section-title">⚙️ 설정 &amp; 데이터 백업</div>
+      <div class="section-title">설정 &amp; 데이터 백업</div>
       <div class="btn-row">
         <button class="btn btn-sm" onclick="openFrontpageEditor()">&lt;/&gt; 대문 HTML 편집</button>
         <button class="btn btn-sm" onclick="renderLoginOverlay(true)">🔄 오너 계정 전환</button>
@@ -18,7 +18,7 @@ function renderSettings(root) {
     <div class="form-stack">
       <!-- 1. 사이트 · 파비콘 · 커서 · 테마 · 별가루 -->
       <div class="glass-box">
-        <strong style="display:block;margin-bottom:12px;">✨ 테마 · 파비콘 · 커서 · 별가루</strong>
+        <strong style="display:block;margin-bottom:12px;">테마 · 파비콘 · 커서 · 별가루</strong>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
           <div><label class="form-label">홈페이지 제목</label><input class="input" id="st_title" value="${esc(s.title)}" /></div>
           <div><label class="form-label">부제목</label><input class="input" id="st_sub" value="${esc(s.subtitle)}" /></div>
@@ -85,7 +85,7 @@ function renderSettings(root) {
       <!-- 2. 2인 오너 계정 관리 -->
       <div class="glass-box">
         <div class="section-bar" style="margin-bottom:10px;">
-          <strong>👥 2인 오너 계정 설정</strong>
+          <strong>2인 오너 계정 설정</strong>
           <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-family:var(--font-ui);font-size:0.82rem;font-weight:600;">
             <input type="checkbox" id="st_req_login" ${state.auth.requireLogin ? 'checked' : ''} onchange="toggleRequireLogin(this.checked)" />
             접속 시 오너 선택 화면 띄우기
@@ -119,7 +119,7 @@ function renderSettings(root) {
 <!-- 3. 홈 화면 다중 클리커 꾸미기 -->
       <div class="glass-box">
         <div class="section-bar" style="margin-bottom:10px;">
-          <strong>📸 홈 화면 클리커 목록 (${(state.clickers || []).length}개)</strong>
+          <strong>홈 화면 클리커 목록 (${(state.clickers || []).length}개)</strong>
           <button class="btn btn-primary btn-sm" onclick="addNewClickerItem()">+ 클리커 추가</button>
         </div>
 
@@ -180,7 +180,7 @@ function renderSettings(root) {
 
       <!-- 5. JSON 백업 / 기존 백업 파일 복원 -->
       <div class="glass-box">
-        <strong style="display:block;margin-bottom:6px;">💾 전체 데이터 백업 &amp; 불러오기</strong>
+        <strong style="display:block;margin-bottom:6px;">전체 데이터 백업 &amp; 불러오기</strong>
         <p style="font-size:0.83rem;color:var(--text-sub);margin-bottom:12px;">
           현재 페어홈 데이터를 JSON으로 내려받거나, 기존 <code>pastel-home-backup-2026-12-15.json</code> 파일을 불러올 수 있습니다.
         </p>
@@ -502,7 +502,7 @@ function renderSettings(root) {
 
   root.innerHTML = `
     <div class="section-bar">
-      <div class="section-title">⚙️ 설정 &amp; 데이터 백업</div>
+      <div class="section-title">설정 &amp; 데이터 백업</div>
       <div class="btn-row">
         <button class="btn btn-sm" onclick="openFrontpageEditor()">&lt;/&gt; 대문 HTML 편집</button>
         <button class="btn btn-sm" onclick="renderLoginOverlay(true)">🔄 오너 계정 전환</button>
@@ -512,7 +512,7 @@ function renderSettings(root) {
     <div class="form-stack">
       <!-- 1. 사이트 · 파비콘 · 커서 · 테마 · 별가루 -->
       <div class="glass-box">
-        <strong style="display:block;margin-bottom:12px;">✨ 테마 · 파비콘 · 커서 · 별가루</strong>
+        <strong style="display:block;margin-bottom:12px;">테마 · 파비콘 · 커서 · 별가루</strong>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
           <div><label class="form-label">홈페이지 제목</label><input class="input" id="st_title" value="${esc(s.title)}" /></div>
           <div><label class="form-label">부제목</label><input class="input" id="st_sub" value="${esc(s.subtitle)}" /></div>
@@ -579,7 +579,7 @@ function renderSettings(root) {
       <!-- 2. 2인 오너 계정 관리 -->
       <div class="glass-box">
         <div class="section-bar" style="margin-bottom:10px;">
-          <strong>👥 2인 오너 계정 설정</strong>
+          <strong>2인 오너 계정 설정</strong>
           <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-family:var(--font-ui);font-size:0.82rem;font-weight:600;">
             <input type="checkbox" id="st_req_login" ${state.auth.requireLogin ? 'checked' : ''} onchange="toggleRequireLogin(this.checked)" />
             접속 시 오너 선택 화면 띄우기
@@ -613,7 +613,7 @@ function renderSettings(root) {
 <!-- 3. 홈 화면 다중 클리커 꾸미기 -->
       <div class="glass-box">
         <div class="section-bar" style="margin-bottom:10px;">
-          <strong>📸 홈 화면 클리커 목록 (${(state.clickers || []).length}개)</strong>
+          <strong>홈 화면 클리커 목록 (${(state.clickers || []).length}개)</strong>
           <button class="btn btn-primary btn-sm" onclick="addNewClickerItem()">+ 클리커 추가</button>
         </div>
 
@@ -674,7 +674,7 @@ function renderSettings(root) {
 
       <!-- 5. JSON 백업 / 기존 백업 파일 복원 -->
       <div class="glass-box">
-        <strong style="display:block;margin-bottom:6px;">💾 전체 데이터 백업 &amp; 불러오기</strong>
+        <strong style="display:block;margin-bottom:6px;">전체 데이터 백업 &amp; 불러오기</strong>
         <p style="font-size:0.83rem;color:var(--text-sub);margin-bottom:12px;">
           현재 페어홈 데이터를 JSON으로 내려받거나, 기존 <code>pastel-home-backup-2026-12-15.json</code> 파일을 불러올 수 있습니다.
         </p>
@@ -992,7 +992,7 @@ window.openSampleCleaner = () => {
   const found = findSampleItems();
   openModal(`
     <div class="section-bar">
-      <div class="section-title">🧹 예시 데이터 지우기</div>
+      <div class="section-title">예시 데이터 지우기</div>
       <button class="btn btn-sm" onclick="closeModal()">닫기</button>
     </div>
     <p style="font-size:0.84rem;color:var(--text-sub);margin-bottom:12px;">체크한 항목이 두 사람 모두의 페어홈에서 지워집니다. 남기고 싶은 항목은 체크를 풀어 주세요.</p>

@@ -37,7 +37,7 @@ function renderMenuEditor() {
   return `
     <div class="glass-box">
       <div class="section-bar" style="margin-bottom:8px;">
-        <strong>📁 왼쪽 메뉴 편집</strong>
+        <strong>왼쪽 메뉴 편집</strong>
         <button class="btn btn-primary btn-sm" onclick="addMenuFolder()">+ 새 폴더</button>
       </div>
       <p style="font-size:0.82rem;color:var(--text-sub);margin-bottom:12px;">
@@ -64,7 +64,7 @@ function renderMenuEditor() {
           </section>
         `).join('')}
         <section class="menu-folder is-hidden" data-folder-id="">
-          <header class="menu-folder-head"><strong class="menu-row-name">🙈 숨긴 메뉴</strong></header>
+          <header class="menu-folder-head"><strong class="menu-row-name">숨긴 메뉴</strong></header>
           ${hidden.map(rowHtml).join('') || '<div class="menu-empty">숨기고 싶은 메뉴를 여기로 끌어오세요</div>'}
         </section>
       </div>

@@ -5,7 +5,7 @@ function renderProfile(root) {
   const p = state.pair;
   root.innerHTML = `
     <div class="section-bar">
-      <div class="section-title">🪪 캐릭터 프로필 · ${esc(p.pairName)}</div>
+      <div class="section-title">캐릭터 프로필 · ${esc(p.pairName)}</div>
       <button class="btn btn-sm" onclick="openPairNoteModal()">페어 관계성 편집</button>
     </div>
 
@@ -132,7 +132,7 @@ function renderProfile(root) {
   const p = state.pair;
   root.innerHTML = `
     <div class="section-bar">
-      <div class="section-title">🪪 캐릭터 프로필 · ${esc(p.pairName)}</div>
+      <div class="section-title">캐릭터 프로필 · ${esc(p.pairName)}</div>
       <button class="btn btn-sm" onclick="openPairNoteModal()">페어 관계성 편집</button>
     </div>
 

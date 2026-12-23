@@ -165,7 +165,7 @@ function renderCoc(root) {
 
   root.innerHTML = `
     <div class="section-bar">
-      <div class="section-title">🐙 CoC 7th 실시간 플레이방</div>
+      <div class="section-title">CoC 7th 실시간 플레이방</div>
       <div class="btn-row">
         <select class="select" style="width:auto;padding:6px 12px;font-size:0.82rem;" onchange="switchCocRoom(this.value)">
           ${state.coc.rooms.map(r => `<option value="${r.id}" ${r.id === room.id ? 'selected' : ''}>${esc(r.title)}</option>`).join('')}
@@ -436,7 +436,7 @@ window.openCocRoomBgmModal = () => {
   const room = getActiveCocRoom();
   openModal(`
     <div class="section-bar">
-      <div class="section-title">🎵 세션 BGM 링크 설정</div>
+      <div class="section-title">세션 BGM 링크 설정</div>
       <button class="btn btn-sm" onclick="closeModal()">닫기</button>
     </div>
     <div class="form-stack">
@@ -708,7 +708,7 @@ function renderCoc(root) {
 
   root.innerHTML = `
     <div class="section-bar">
-      <div class="section-title">🐙 CoC 7th 실시간 플레이방</div>
+      <div class="section-title">CoC 7th 실시간 플레이방</div>
       <div class="btn-row">
         <select class="select" style="width:auto;padding:6px 12px;font-size:0.82rem;" onchange="switchCocRoom(this.value)">
           ${state.coc.rooms.map(r => `<option value="${r.id}" ${r.id === room.id ? 'selected' : ''}>${esc(r.title)}</option>`).join('')}
@@ -979,7 +979,7 @@ window.openCocRoomBgmModal = () => {
   const room = getActiveCocRoom();
   openModal(`
     <div class="section-bar">
-      <div class="section-title">🎵 세션 BGM 링크 설정</div>
+      <div class="section-title">세션 BGM 링크 설정</div>
       <button class="btn btn-sm" onclick="closeModal()">닫기</button>
     </div>
     <div class="form-stack">

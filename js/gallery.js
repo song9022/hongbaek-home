@@ -11,7 +11,7 @@ function renderGallery(root) {
 
   root.innerHTML = `
     <div class="section-bar">
-      <div class="section-title">🎨 이미지 갤러리 (${list.length})</div>
+      <div class="section-title">이미지 갤러리 (${list.length})</div>
       <div class="btn-row">
         ${tags.map(t => `
           <button class="btn btn-sm ${galleryTagFilter === t ? 'btn-primary' : ''}" onclick="setGalleryFilter('${esc(t)}')">${esc(t)}</button>
@@ -47,7 +47,7 @@ window.openGalleryDetail = (id) => {
 
   openModal(`
     <div class="section-bar">
-      <div class="section-title">🖼️ ${esc(g.title || '제목 없음')}</div>
+      <div class="section-title">${esc(g.title || '제목 없음')}</div>
       <div class="btn-row">
         <button class="btn btn-sm btn-danger" onclick="deleteGallery('${g.id}')">삭제</button>
         <button class="btn btn-sm" onclick="closeModal()">닫기</button>

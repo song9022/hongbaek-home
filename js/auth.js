@@ -126,7 +126,7 @@ window.openOwnerQuickMenu = () => {
   const { owner, charObj } = getOwnerWithChar(active.id);
   openModal(`
     <div class="section-bar">
-      <div class="section-title">👤 현재 접속 오너</div>
+      <div class="section-title">현재 접속 오너</div>
       <button class="btn btn-sm" onclick="closeModal()">닫기</button>
     </div>
     <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px;">
