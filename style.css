@@ -54,9 +54,19 @@ body.theme-night {
   --shadow-main: 0 16px 48px rgba(0, 0, 0, 0.32);
 }
 
-body.font-chosun { --font-main: 'Gowun Batang', serif; }
-body.font-dodum  { --font-main: 'Gowun Dodum', sans-serif; }
-body.font-noto   { --font-main: 'Noto Sans KR', sans-serif; }
+/* 글씨체 (고른 글꼴만 내려받는다) */
+@font-face { font-family: 'Chosunilbo Myungjo'; src: url('https://cdn.jsdelivr.net/npm/@noonnu/chosunilbo-myungjo@0.1.0/fonts/chosunilbomyungjo-normal.woff') format('woff'); font-display: swap; }
+@font-face { font-family: 'RIDIBatang'; src: url('https://cdn.jsdelivr.net/npm/@kfonts/ridi-batang@0.2.0/RIDIBatang.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Esamanru'; src: url('https://cdn.jsdelivr.net/npm/@noonnu/gong-gothic-medium@0.1.0/fonts/gonggothicmedium-normal.woff') format('woff'); font-weight: 400 700; font-display: swap; }
+.font-chosun     { --font-main: 'Gowun Batang', serif; }
+.font-chosunilbo { --font-main: 'Chosunilbo Myungjo', 'Gowun Batang', serif; }
+.font-ridi       { --font-main: 'RIDIBatang', 'Gowun Batang', serif; }
+.font-dodum      { --font-main: 'Gowun Dodum', sans-serif; }
+.font-noto       { --font-main: 'Noto Sans KR', sans-serif; }
+.font-pretendard { --font-main: 'Pretendard Variable', 'Noto Sans KR', sans-serif; }
+body.font-pretendard { --font-ui: 'Pretendard Variable', 'Noto Sans KR', sans-serif; }
+.font-esamanru   { --font-main: 'Esamanru', 'Noto Sans KR', sans-serif; }
+.font-preview { margin-top: 8px; padding: 10px 13px; border-radius: 12px; background: var(--soft-bg); font-family: var(--font-main); font-size: 1rem; line-height: 1.6; }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 

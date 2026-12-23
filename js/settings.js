@@ -33,11 +33,10 @@ function renderSettings(root) {
           </div>
           <div>
             <label class="form-label">폰트</label>
-            <select class="select" id="st_font">
-              <option value="chosun" ${t.font==='chosun'?'selected':''}>고운바탕 (감성 명조)</option>
-              <option value="dodum" ${t.font==='dodum'?'selected':''}>고운돋움 (부드러운 손글씨)</option>
-              <option value="noto" ${t.font==='noto'?'selected':''}>노토산스 (깔끔한 고딕)</option>
+            <select class="select" id="st_font" onchange="previewSiteFont(this.value)">
+              ${siteFontOptions(t.font)}
             </select>
+            <p class="font-preview font-${esc(t.font || 'chosun')}" id="fontPreview">밤바람이 좋은 날, 베란다에서 와인 한 잔. 1234</p>
           </div>
           <div>
             <label class="form-label">마우스 커서 생김새</label>
@@ -527,11 +526,10 @@ function renderSettings(root) {
           </div>
           <div>
             <label class="form-label">폰트</label>
-            <select class="select" id="st_font">
-              <option value="chosun" ${t.font==='chosun'?'selected':''}>고운바탕 (감성 명조)</option>
-              <option value="dodum" ${t.font==='dodum'?'selected':''}>고운돋움 (부드러운 손글씨)</option>
-              <option value="noto" ${t.font==='noto'?'selected':''}>노토산스 (깔끔한 고딕)</option>
+            <select class="select" id="st_font" onchange="previewSiteFont(this.value)">
+              ${siteFontOptions(t.font)}
             </select>
+            <p class="font-preview font-${esc(t.font || 'chosun')}" id="fontPreview">밤바람이 좋은 날, 베란다에서 와인 한 잔. 1234</p>
           </div>
           <div>
             <label class="form-label">마우스 커서 생김새</label>

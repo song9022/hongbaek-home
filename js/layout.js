@@ -66,8 +66,36 @@ function initCursorFollower() {
   });
 }
 
+/* 글씨체: 이름은 여기, 실제 글꼴 연결은 style.css의 .font-* 에 있다 */
+const SITE_FONTS = [
+  ['chosun', '고운바탕 (감성 명조)'],
+  ['chosunilbo', '조선일보명조체 (신문 명조)'],
+  ['ridi', '리디바탕체 (전자책 명조)'],
+  ['dodum', '고운돋움 (부드러운 손글씨)'],
+  ['noto', '노토산스 (깔끔한 고딕)'],
+  ['pretendard', '프리텐다드체 (또렷한 고딕)'],
+  ['esamanru', '이사만루체 (도톰한 고딕)']
+];
+const siteFontOptions = current => SITE_FONTS.map(([id, name]) => `<option value="${id}" ${id === (current || 'chosun') ? 'selected' : ''}>${name}</option>`).join('');
+
+// 프리텐다드는 쓰는 글자만 나눠 받는 목록 파일이 커서, 고른 사람만 받는다
+function loadSiteFont(id) {
+  if (id !== 'pretendard' || document.getElementById('pretendardCss')) return;
+  const link = document.createElement('link');
+  link.id = 'pretendardCss';
+  link.rel = 'stylesheet';
+  link.href = 'https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css';
+  document.head.appendChild(link);
+}
+
+window.previewSiteFont = (id) => {
+  loadSiteFont(id);
+  document.getElementById('fontPreview').className = `font-preview font-${id}`;
+};
+
 function applyTheme() {
   const t = state.theme;
+  loadSiteFont(t.font);
   document.body.className = `font-${t.font || 'chosun'}`;
   if (t.name === 'peach') document.body.classList.add('theme-peach');
   else if (t.name === 'mint') document.body.classList.add('theme-mint');
