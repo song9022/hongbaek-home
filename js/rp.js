@@ -11,25 +11,34 @@ function renderRp(root) {
       <button class="btn btn-primary btn-sm" onclick="openRpModal()">+ HTML 로그 추가</button>
     </div>
     ${state.rpLogs.length ? `
-      <div class="card-grid">
-        ${state.rpLogs.map(r => `
-          <div class="item-card">
-            ${r.image
-              ? `<img class="item-thumb" src="${r.image}" onclick="openRpViewer('${r.id}')" />`
-              : `<div class="item-thumb" onclick="openRpViewer('${r.id}')">🎲</div>`}
-            <div class="item-body">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-                <span class="tag-chip">${esc(r.system || 'TRPG')}</span>
-                <span style="font-size:0.76rem;color:var(--text-muted);">${esc(r.date || '')}</span>
-              </div>
-              <strong style="font-size:1rem;cursor:pointer;" onclick="openRpViewer('${r.id}')">${r.password ? '🔒 ' : ''}${esc(r.title)}</strong>
-              <p style="font-size:0.83rem;color:var(--text-sub);flex:1;">${esc(r.summary || '')}</p>
-              <div class="btn-row" style="justify-content:flex-end;">
-                <button class="btn btn-sm btn-primary" onclick="openRpViewer('${r.id}')">열람</button>
-                <button class="btn btn-sm btn-danger" onclick="deleteRp('${r.id}')">삭제</button>
+      <div class="ticket-grid">
+        ${state.rpLogs.map((r, i) => `
+          <article class="ticket">
+            <div class="ticket-paper">
+              <button type="button" class="ticket-main" onclick="openRpViewer('${r.id}')">
+                <span class="ticket-art">
+                  ${r.image
+                    ? `<img src="${r.image}" alt="" />`
+                    : `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M24 3 42 13.5v21L24 45 6 34.5v-21z"/><path d="M24 13 34 31H14zM24 3v10M6 13.5 24 13l18 .5M6 34.5 14 31 6 13.5M42 34.5 34 31l8-17.5M14 31l10 14 10-14"/></svg>`}
+                </span>
+                <span class="ticket-body">
+                  <span class="ticket-system">${esc(r.system || 'TRPG')}</span>
+                  <strong class="ticket-title">${esc(r.title)}</strong>
+                  ${r.summary ? `<span class="ticket-summary">${esc(r.summary)}</span>` : ''}
+                  <span class="ticket-meta">
+                    <span><small>DATE</small>${esc((r.date || '').replaceAll('-', '.') || '미정')}</span>
+                    <span><small>ENTRY</small>${r.password ? '비밀번호' : '자유 입장'}</span>
+                  </span>
+                </span>
+              </button>
+              <div class="ticket-stub">
+                <span class="ticket-no"><small>NO.</small>${String(state.rpLogs.length - i).padStart(3, '0')}</span>
+                <span class="ticket-barcode" aria-hidden="true"></span>
+                <button type="button" class="ticket-open" onclick="openRpViewer('${r.id}')">열람</button>
+                <button type="button" class="ticket-delete" onclick="deleteRp('${r.id}')">삭제</button>
               </div>
             </div>
-          </div>
+          </article>
         `).join('')}
       </div>
     ` : `<div class="empty-state">백업된 롤플/TRPG 로그가 없습니다.<br/>HTML 파일을 올리거나 <strong>설정 탭</strong>에서 기존 백업 JSON을 불러와 보세요!</div>`}
