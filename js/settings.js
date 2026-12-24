@@ -64,9 +64,7 @@ function renderSettings(root) {
   const panel = id => `role="tabpanel" id="settingsPanel_${id}" aria-labelledby="settingsTab_${id}" ${id === settingsTab ? '' : 'hidden'}`;
 
   root.innerHTML = `
-    <div class="section-bar">
-      <div class="section-title">설정 &amp; 데이터 백업</div>
-    </div>
+    <h2 class="sr-only">설정 &amp; 데이터 백업</h2>
 
     <div class="settings-tabs" role="tablist" aria-label="설정 종류">
       ${SETTINGS_TABS.map(([id, name]) => `

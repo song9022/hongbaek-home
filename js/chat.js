@@ -13,7 +13,6 @@ function getActiveRoom() {
 function renderChat(root) {
   const room = getActiveRoom();
   const [c1, c2] = state.pair.chars;
-  const activeOwner = getCurrentOwner();
 
   const msgHtml = (room?.messages || []).map(m => {
     const ch = state.pair.chars.find(x => x.id === m.speakerId);
@@ -61,11 +60,8 @@ function renderChat(root) {
   }).join('') || `<div class="empty-state">첫 대화를 입력해 보세요!</div>`;
 
   root.innerHTML = `
-    <div class="section-bar talk-bar">
-      <div class="section-title">
-        실시간 캐릭터 대화 게시판
-        ${activeOwner ? `<span class="tag-chip">접속: ${esc(activeOwner.ownerName)}</span>` : ''}
-      </div>
+    <div class="section-bar is-tools talk-bar">
+      <h2 class="sr-only">실시간 캐릭터 대화 게시판</h2>
       <div class="btn-row">
         <button class="btn btn-sm" onclick="toggleChatMode()">${chatViewMode === 'bubble' ? '📜 로그형 뷰로 보기' : '💬 말풍선 뷰로 보기'}</button>
         <button class="btn btn-sm" onclick="exportRoomToRpLog()">🎲 롤플 백업으로 저장</button>

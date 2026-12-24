@@ -21,8 +21,8 @@ function renderAU(root) {
   activeAuId = null;
 
   root.innerHTML = `
-    <div class="section-bar">
-      <div class="section-title">AU 아카이브 (${list.length})</div>
+    <div class="section-bar is-tools">
+      <h2 class="sr-only">AU 아카이브</h2>
       <div class="btn-row">
         <button class="btn btn-primary btn-sm" onclick="openAuModal()">+ 새 AU 추가</button>
       </div>

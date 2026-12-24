@@ -164,8 +164,8 @@ function renderCoc(root) {
   }).join('') || `<div class="empty-state">첫 대사나 판정을 시작해 보세요!</div>`;
 
   root.innerHTML = `
-    <div class="section-bar talk-bar">
-      <div class="section-title">CoC 7th 실시간 플레이방</div>
+    <div class="section-bar is-tools talk-bar">
+      <h2 class="sr-only">CoC 7th 실시간 플레이방</h2>
       <div class="btn-row">
         <select class="select" style="width:auto;padding:6px 12px;font-size:0.82rem;" onchange="switchCocRoom(this.value)">
           ${state.coc.rooms.map(r => `<option value="${r.id}" ${r.id === room.id ? 'selected' : ''}>${esc(r.title)}</option>`).join('')}

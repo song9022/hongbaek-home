@@ -11,8 +11,8 @@ function renderRp(root) {
     leaveRpPage(); // 읽는 사이 삭제된 로그
   }
   root.innerHTML = `
-    <div class="section-bar">
-      <div class="section-title">롤플 / TRPG HTML 로그 백업 (${state.rpLogs.length})</div>
+    <div class="section-bar is-tools">
+      <h2 class="sr-only">롤플 / TRPG HTML 로그 백업</h2>
       <button class="btn btn-primary btn-sm" onclick="openRpModal()">+ HTML 로그 추가</button>
     </div>
     ${state.rpLogs.length ? `

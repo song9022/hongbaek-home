@@ -17,8 +17,8 @@ function renderGallery(root) {
   const entering = root.querySelector('.gallery-wall')?.dataset.tag !== galleryTagFilter;
 
   root.innerHTML = `
-    <div class="section-bar">
-      <div class="section-title">이미지 갤러리 <span class="gallery-count">${list.length}</span></div>
+    <div class="section-bar is-tools">
+      <h2 class="sr-only">이미지 갤러리</h2>
       <button class="btn btn-primary btn-sm" onclick="openGalleryModal()">+ 이미지 올리기</button>
     </div>
 

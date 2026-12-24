@@ -158,9 +158,7 @@ function renderKakao(root) {
     leaveKakaoPage(); // 읽는 사이 삭제된 대화
   }
   root.innerHTML = `
-    <div class="section-bar">
-      <div class="section-title">카톡 백업 (${(state.kakaoLogs || []).length})</div>
-    </div>
+    <h2 class="sr-only">카톡 백업</h2>
     ${renderKakaoList()}
   `;
 }
