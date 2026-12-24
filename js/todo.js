@@ -38,7 +38,7 @@ function renderTodo(root) {
                 <strong>${esc(t.title)}</strong>
                 ${t.memo ? `<span>${esc(t.memo)}</span>` : ''}
               </button>
-              ${t.link ? `<a class="todo-link" href="${esc(t.link)}" target="_blank" rel="noopener noreferrer">링크</a>` : ''}
+              ${t.link ? `<a class="todo-link" href="${esc(t.link)}" target="_blank" rel="noopener noreferrer" title="시나리오 링크 열기" aria-label="${esc(t.title)} 링크 열기"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></a>` : ''}
               <span class="todo-info">
                 ${cast('KPC', t.kpc)}
                 ${cast('PC', t.pc)}
