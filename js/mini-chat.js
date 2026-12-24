@@ -31,7 +31,7 @@ function buildMiniChat(box) {
     </section>
   `;
   box.querySelector('textarea').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+    if (isSendKey(e)) {
       e.preventDefault();
       sendMiniChat();
     }

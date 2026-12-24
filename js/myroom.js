@@ -38,12 +38,15 @@ function renderMyroomLayerThumb(item) {
 }
 
 // 홈 화면에서도 공용으로 쓸 수 있는 마이홈 스테이지 HTML
+// 직접 고른 배경이 없으면 테마에 맞는 기본 배경(style.css)을 쓴다
+const MYROOM_DEFAULT_BG = createDefaultState().myroom.bgColor;
+
 function buildMyroomStageHTML(isEditor = false) {
   const room = ensureMyroomState();
   const items = room.items;
   const bgStyle = room.bgImage
     ? `background-image:url('${esc(room.bgImage)}');background-size:cover;background-position:center;`
-    : (room.bgColor ? `background:${esc(room.bgColor)};` : '');
+    : (room.bgColor && room.bgColor !== MYROOM_DEFAULT_BG ? `background:${esc(room.bgColor)};` : '');
 
   const layerNodes = items.map((item, idx) => {
     const id = String(item.id ?? idx);
@@ -150,7 +153,7 @@ function buildMyroomInspectorHTML() {
   const idx = items.findIndex((it, i) => String(it.id ?? i) === String(selectedMyroomItemId));
   if (idx === -1) {
     return `
-      <div style="font-size:0.8rem;color:#8e86ad;padding:10px 4px;text-align:center;">
+      <div style="font-size:0.8rem;color:var(--text-muted);padding:10px 4px;text-align:center;">
         방 안의 이미지나 아래 레이어를 클릭하면<br/>크기와 각도를 조절할 수 있어요.
       </div>
     `;
@@ -181,7 +184,7 @@ function buildMyroomInspectorHTML() {
         >↔ 반전</button>
       </div>
 
-      <label style="display:flex;flex-direction:column;gap:5px;font-size:0.76rem;color:#5a5278;">
+      <label style="display:flex;flex-direction:column;gap:5px;font-size:0.76rem;color:var(--text-sub);">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <span>크기 (%)</span>
           <div style="display:inline-flex;align-items:center;gap:4px;">
@@ -212,7 +215,7 @@ function buildMyroomInspectorHTML() {
         />
       </label>
 
-      <label style="display:flex;flex-direction:column;gap:4px;font-size:0.76rem;color:#5a5278;">
+      <label style="display:flex;flex-direction:column;gap:4px;font-size:0.76rem;color:var(--text-sub);">
         <div style="display:flex;justify-content:space-between;">
           <span>회전 각도</span>
           <strong>${rotate}°</strong>
@@ -228,7 +231,7 @@ function buildMyroomInspectorHTML() {
         />
       </label>
 
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:0.76rem;color:#5a5278;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:0.76rem;color:var(--text-sub);">
         <label style="display:flex;align-items:center;gap:6px;">
           <span>X</span>
           <input
@@ -258,7 +261,7 @@ function buildMyroomInspectorHTML() {
 function buildMyroomLayersListHTML() {
   const items = getMyroomItems();
   if (!items.length) {
-    return `<div style="font-size:0.82rem;color:#8e86ad;padding:12px 6px;">아직 배치된 레이어가 없습니다.</div>`;
+    return `<div style="font-size:0.82rem;color:var(--text-muted);padding:12px 6px;">아직 배치된 레이어가 없습니다.</div>`;
   }
 
   return `
@@ -572,6 +575,7 @@ window.moveMyroomLayer = async (idx, delta) => {
 };
 
 window.deleteMyroomLayer = async (idx) => {
+  if (!confirm('이 이미지를 방에서 뺄까요?')) return;
   const items = getMyroomItems();
   items.splice(idx, 1);
   await saveState();
@@ -623,8 +627,8 @@ function renderMyroom(root) {
         ${buildMyroomInspectorHTML()}
 
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-          <span style="font-size:0.78rem;font-weight:700;color:#5a5278;">배치된 레이어</span>
-          <span style="font-size:0.7rem;color:#8e86ad;">드래그 또는 ▲▼</span>
+          <span style="font-size:0.78rem;font-weight:700;color:var(--text-sub);">배치된 레이어</span>
+          <span style="font-size:0.7rem;color:var(--text-muted);">드래그 또는 ▲▼</span>
         </div>
         ${buildMyroomLayersListHTML()}
       </aside>

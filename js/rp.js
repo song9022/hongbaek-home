@@ -274,7 +274,7 @@ window.openRpViewer = (id) => {
   rpPageId = id;
   rpUnlockedId = '';
   // 브라우저·휴대폰의 뒤로 가기로도 목록에 돌아올 수 있게 한다
-  history.pushState({ rp: id }, '');
+  history.pushState({ tab: 'rp', rp: id }, '');
   rpHistoryLength = history.length;
   renderAll();
   window.scrollTo(0, 0);
@@ -296,27 +296,16 @@ window.unlockRpPage = (input) => {
 function leaveRpPage() {
   rpPageId = '';
   rpUnlockedId = '';
-  if (history.state?.rp) history.replaceState(null, '');
 }
 
 window.closeRpPage = () => {
   // 로그 안의 링크로 기록이 늘지 않았다면 뒤로 가기와 똑같이 움직인다
   if (history.state?.rp && history.length === rpHistoryLength) return history.back();
   leaveRpPage();
+  history.replaceState({ tab: 'rp' }, '');
   renderAll();
   window.scrollTo(0, rpListScroll);
 };
-
-window.addEventListener('popstate', (e) => {
-  if (!getCurrentOwner()) return;
-  const id = e.state?.rp || '';
-  if (!id && !rpPageId) return;
-  rpUnlockedId = '';
-  rpPageId = id;
-  if (id) currentTab = 'rp';
-  renderAll();
-  window.scrollTo(0, id ? 0 : rpListScroll);
-});
 
 window.deleteRp = async (id) => {
   if (!confirm('이 로그를 삭제할까요?')) return;

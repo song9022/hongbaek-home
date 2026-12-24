@@ -330,6 +330,7 @@ window.addPolaroidCard = async () => {
 };
 
 window.deletePolaroidCard = async (idx) => {
+  if (!confirm('이 폴라로이드를 삭제할까요?')) return;
   state.polaroids.splice(idx, 1);
   if (idx === activePolaroidIdx) setActivePolaroid(Math.max(0, Math.min(idx, state.polaroids.length - 1)));
   await saveState();

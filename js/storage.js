@@ -162,6 +162,28 @@ function openModal(html, wide = false) {
   document.getElementById('modalBackdrop')?.classList.add('open');
 }
 
+// 한글을 조합하는 중에 누른 Enter는 글자를 확정하는 것이므로 보내지 않는다
+const isSendKey = e => e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229;
+
+// 저장된 값과 다르게 고친 입력칸인가
+function isFieldEdited(el) {
+  if (el.type === 'file') return el.files.length > 0;
+  if (el.type === 'checkbox' || el.type === 'radio') return el.checked !== el.defaultChecked;
+  if (el.tagName === 'SELECT') {
+    const first = [...el.options].find(o => o.defaultSelected) || el.options[0];
+    return !!first && el.selectedOptions[0] !== first;
+  }
+  // 줄바꿈 표기나 색상값의 대소문자 차이는 고친 것으로 치지 않는다
+  const norm = v => (el.type === 'color' ? v.toLowerCase() : v.replace(/\r\n?/g, '\n'));
+  return norm(el.value) !== norm(el.defaultValue);
+}
+
+// 바깥을 누르거나 Esc·뒤로 가기로 닫을 때, 적던 내용이 있으면 먼저 물어본다
+function dismissModal() {
+  const edited = [...document.querySelectorAll('#modalBox input:not([type=hidden]), #modalBox textarea, #modalBox select')].some(isFieldEdited);
+  if (!edited || confirm('적던 내용이 있어요. 저장하지 않고 닫을까요?')) closeModal();
+}
+
 function closeModal() {
   document.getElementById('modalBackdrop')?.classList.remove('open');
 }
@@ -177,7 +199,14 @@ window.openLightbox = (src, title = '') => {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
-  document.getElementById('modalBackdrop')?.addEventListener('click', (e) => {
-    if (e.target.id === 'modalBackdrop') closeModal();
+  const backdrop = document.getElementById('modalBackdrop');
+  // 창 안에서 글자를 끌다가 바깥에서 손을 떼는 것은 닫기로 보지 않는다
+  let pressedOutside = false;
+  backdrop?.addEventListener('pointerdown', (e) => { pressedOutside = e.target === backdrop; });
+  backdrop?.addEventListener('click', (e) => {
+    if (e.target === backdrop && pressedOutside) dismissModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !e.isComposing && backdrop?.classList.contains('open')) dismissModal();
   });
 });

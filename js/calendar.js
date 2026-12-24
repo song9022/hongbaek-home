@@ -505,7 +505,7 @@ window.openShiftDayDetailModal = (dateKey) => {
                 <span class="shift-ev-color-dot" style="background:${esc(ev.color || DEFAULT_PAIR_COLOR_1)}"></span>
                 <div style="min-width:0;">
                   <div style="font-weight:700;font-size:0.88rem;">
-                    ${ev.time ? `<span style="color:var(--accent);margin-right:6px;">${esc(ev.time)}</span>` : ''}${esc(ev.title || ev.name || '일정')}
+                    ${ev.time ? `<span style="color:var(--accent-text);margin-right:6px;">${esc(ev.time)}</span>` : ''}${esc(ev.title || ev.name || '일정')}
                   </div>
                   ${ev.memo ? `<div style="font-size:0.78rem;color:var(--text-sub);margin-top:2px;">${esc(ev.memo)}</div>` : ''}
                 </div>

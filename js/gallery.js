@@ -110,7 +110,6 @@ document.addEventListener('keydown', (e) => {
   if (!document.querySelector('.modal-backdrop.open .gallery-detail')) return;
   if (e.key === 'ArrowLeft') stepGallery(-1);
   else if (e.key === 'ArrowRight') stepGallery(1);
-  else if (e.key === 'Escape') closeModal();
 });
 
 // id가 있으면 수정, 없으면 새로 올리기

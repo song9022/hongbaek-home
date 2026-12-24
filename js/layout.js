@@ -243,8 +243,9 @@ function renderSidebar() {
   const settingsHtml = `
     <button
       type="button"
-      class="nav-btn ${currentTab === 'settings' ? 'active' : ''}"
+      class="nav-btn ${currentTab === 'settings' ? 'active' : ''} ${isBackupDue() ? 'needs-backup' : ''}"
       data-id="settings"
+      title="${esc(settingsMenu.name)}${isBackupDue() ? ' · 백업할 때가 됐어요' : ''}"
       data-tooltip="${esc(settingsMenu.name)}"
       aria-label="${esc(settingsMenu.name)}"
       style="margin-top: 8px;"
@@ -253,15 +254,13 @@ function renderSidebar() {
         ? `<img class="nav-icon-img" src="${settingsMenu.iconImage}" alt="${esc(settingsMenu.name)}" />`
         : `<span class="nav-icon-emoji">${esc(settingsMenu.emoji)}</span>`
       }
+      ${isBackupDue() ? '<span class="backup-dot"></span>' : ''}
     </button>
   `;
 
   nav.innerHTML = logoHtml + foldersHtml + settingsHtml;
 
-  document.getElementById('sidebarLogoBtn')?.addEventListener('click', () => {
-    currentTab = 'home';
-    renderAll();
-  });
+  document.getElementById('sidebarLogoBtn')?.addEventListener('click', () => goTab('home'));
 
   document.getElementById('sidebarLogoBtn')?.addEventListener('contextmenu', (e) => {
     e.preventDefault();
@@ -289,11 +288,8 @@ function renderSidebar() {
     btn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
-      leaveRpPage();
-      leaveKakaoPage();
-      currentTab = btn.dataset.id;
       if (isPhoneLayout()) openFolderId = null; // 휴대폰에서는 고르면 메뉴를 접는다
-      renderAll();
+      goTab(btn.dataset.id);
     });
     btn.addEventListener('contextmenu', (e) => {
       e.preventDefault();

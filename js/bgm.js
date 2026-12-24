@@ -451,6 +451,8 @@ window.saveBgmTrack = async () => {
 
 window.deleteBgmTrack = async (id) => {
   const bgm = ensureBgmState();
+  const track = bgm.tracks.find(t => t.id === id);
+  if (!track || !confirm(`'${track.title}' 곡을 목록에서 뺄까요?`)) return;
   bgm.tracks = bgm.tracks.filter(t => t.id !== id);
   if (!bgm.tracks.length) {
     bgm.tracks.push({ id: 'bgm_1', title: 'YouTube 또는 MP3 링크를 추가해 보세요', artist: '', url: '' });

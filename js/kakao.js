@@ -593,7 +593,7 @@ window.openKakaoPage = (id) => {
   if (!findKakao(id)) return;
   kakaoListScroll = window.scrollY;
   kakaoPageId = id;
-  history.pushState({ kakao: id }, '');
+  history.pushState({ tab: 'ssul', kakao: id }, '');
   renderAll();
   window.scrollTo(0, 0);
 };
@@ -601,7 +601,6 @@ window.openKakaoPage = (id) => {
 function leaveKakaoPage() {
   kakaoPageId = '';
   kakaoView = null;
-  if (history.state?.kakao) history.replaceState(null, '');
 }
 
 window.closeKakaoPage = () => {
@@ -610,14 +609,3 @@ window.closeKakaoPage = () => {
   renderAll();
   window.scrollTo(0, kakaoListScroll);
 };
-
-if (typeof window.addEventListener === 'function') window.addEventListener('popstate', (e) => {
-  if (!getCurrentOwner()) return;
-  const id = e.state?.kakao || '';
-  if (!id && !kakaoPageId) return;
-  kakaoPageId = id;
-  kakaoView = null;
-  if (id) currentTab = 'ssul';
-  renderAll();
-  window.scrollTo(0, id ? 0 : kakaoListScroll);
-});
