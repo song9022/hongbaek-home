@@ -105,15 +105,12 @@ button, input, textarea, select {
   z-index: 2;
   pointer-events: none;
 }
-#bgmEngineHost {
-  position: fixed;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  opacity: 0;
-  pointer-events: none;
-  left: -9999px;
-}
+/* 유튜브는 화면 밖에 있으면 재생을 미루기도 해서, 화면 안에 투명하게 둔다 */
+#bgmEngineHost { position: fixed; left: 20px; bottom: 20px; z-index: -1; width: 240px; height: 200px; overflow: hidden; border-radius: 16px; opacity: 0; pointer-events: none; }
+#bgmEngineHost.show { z-index: 90; opacity: 1; pointer-events: auto; box-shadow: 0 12px 32px rgba(40, 30, 80, 0.3); }
+#bgmEngineHost iframe { display: block; border: 0; }
+.rail-bgm-note { margin: 10px 0 0; padding: 9px 12px; border-radius: 12px; background: var(--accent-soft); font-family: var(--font-ui); font-size: 0.76rem; line-height: 1.55; }
+.rail-bgm-note[hidden] { display: none; }
 
 /* ==========================================================================
 2. 2인 오너 로그인 오버레이

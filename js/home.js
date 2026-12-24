@@ -98,6 +98,7 @@ function renderRailBgm() {
 
       <div class="rail-bgm-title">${esc(track?.title || '재생할 곡 없음')}</div>
       <div class="rail-bgm-sub">${esc(track?.artist || (track?.url ? 'BGM Track' : '링크를 추가해 주세요'))}</div>
+      <p class="rail-bgm-note" id="railBgmNote" role="status"${bgmNote ? '' : ' hidden'}>${esc(bgmNote)}</p>
 
       <div class="rail-bgm-bar" style="justify-content:center;gap:14px;margin:14px 0 22px;">
         <button class="btn btn-sm" onclick="prevBgmTrack()" title="이전 곡">⏮</button>

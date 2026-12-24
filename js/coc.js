@@ -472,8 +472,9 @@ window.playCocRoomBgmNow = async () => {
   });
   state.bgm.currentTrackId = id;
   bgmIsPlaying = true;
-  await saveState();
+  bgmPendingAutoPlay = false;
   syncBgmEngine();
+  await saveState();
   renderAll();
   showToast('세션 BGM이 재생됩니다.');
 };
@@ -1015,8 +1016,9 @@ window.playCocRoomBgmNow = async () => {
   });
   state.bgm.currentTrackId = id;
   bgmIsPlaying = true;
-  await saveState();
+  bgmPendingAutoPlay = false;
   syncBgmEngine();
+  await saveState();
   renderAll();
   showToast('세션 BGM이 재생됩니다.');
 };

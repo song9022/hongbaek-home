@@ -1,12 +1,16 @@
 /* ==========================================================================
    BGM 플레이어 (YouTube 링크 / 오디오 파일·URL 재생 & 자동재생 + 기본 루프)
    ========================================================================== */
-let bgmIsPlaying = false;
+let bgmIsPlaying = false;        // 지금 재생 중(또는 사용자가 재생을 누른 상태)인가
+let bgmNote = '';                // 재생이 안 될 때 플레이리스트에 보여 줄 이유
 let bgmAudioEl = null;
-let bgmPendingAutoPlay = false;
+let bgmPendingAutoPlay = false;  // 브라우저가 막아서 첫 클릭을 기다리는 중인가
 let bgmAutoPlayBound = false;
 let bgmBootstrapped = false;
 let bgmAutoCheckTimer = null;
+let bgmYt = null;                // 유튜브 플레이어 { player, ready, id }
+let bgmYtApi = null;
+let bgmYtWatch = null;
 
 function ensureBgmState() {
   if (typeof state === 'undefined' || !state || typeof state !== 'object') {
@@ -31,8 +35,19 @@ function ensureBgmState() {
 }
 
 function extractYouTubeId(url = '') {
-  const m = String(url).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{6,})/);
-  return m ? m[1] : '';
+  let u;
+  try {
+    u = new URL(/^https?:\/\//i.test(url) ? url : `https://${url}`);
+  } catch {
+    return '';
+  }
+  const host = u.hostname.replace(/^(www|m|music)\./, '');
+  let id = '';
+  if (host === 'youtu.be') id = u.pathname.split('/')[1];
+  else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+    id = u.searchParams.get('v') || u.pathname.match(/^\/(?:embed|shorts|live|v)\/([^/]+)/)?.[1];
+  }
+  return /^[\w-]{11}$/.test(id || '') ? id : '';
 }
 
 function getCurrentBgmTrack() {
@@ -49,120 +64,202 @@ function getCurrentBgmTrack() {
   return picked;
 }
 
-function bindBgmFirstGesture() {
+// 화면 전체를 다시 그리지 않고 재생 버튼과 안내만 고친다
+function paintBgm() {
+  const btn = document.querySelector('.rail-bgm-play');
+  if (btn) btn.textContent = bgmIsPlaying ? '⏸' : '▶';
+  const note = document.getElementById('railBgmNote');
+  if (note) {
+    note.textContent = bgmNote;
+    note.hidden = !bgmNote;
+  }
+}
+
+function setBgmStatus(playing, note = '') {
+  bgmIsPlaying = playing;
+  bgmNote = note;
+  paintBgm();
+}
+
+// 브라우저는 페이지를 한 번 누르기 전에는 소리를 막는다 → 첫 클릭 때 이어서 재생
+function waitBgmFirstGesture() {
+  bgmPendingAutoPlay = true;
+  setBgmStatus(false);
   if (bgmAutoPlayBound) return;
   bgmAutoPlayBound = true;
-
-  const resumeOnce = () => {
+  const resume = (e) => {
     if (!bgmPendingAutoPlay) return;
-    const track = getCurrentBgmTrack();
-    if (!track || !track.url) return;
+    // 플레이리스트 버튼은 스스로 재생을 처리한다 (여기서도 켜면 켜지자마자 꺼진다)
+    if (e.target.closest?.('#railBgmWidget')) return;
+    if (!getCurrentBgmTrack()?.url) return;
     bgmPendingAutoPlay = false;
     bgmIsPlaying = true;
-    syncBgmEngine(true);
-    if (typeof renderAll === 'function') renderAll();
+    syncBgmEngine();
   };
-
-  document.addEventListener('pointerdown', resumeOnce, { capture: true, passive: true });
-  document.addEventListener('click', resumeOnce, { capture: true, passive: true });
-  document.addEventListener('keydown', resumeOnce, { capture: true, passive: true });
+  document.addEventListener('click', resume, true);
+  document.addEventListener('keydown', resume, true);
 }
+
+const bgmUserTouched = () => navigator.userActivation?.hasBeenActive ?? !bgmPendingAutoPlay;
 
 function ensureBgmAudio() {
   if (!bgmAudioEl) {
     bgmAudioEl = new Audio();
     bgmAudioEl.preload = 'auto';
-
-    bgmAudioEl.addEventListener('ended', () => {
-      const bgm = ensureBgmState();
-      if (bgm.tracks.filter(t => t.url).length > 1) {
-        nextBgmTrack();
-      } else {
-        bgmAudioEl.currentTime = 0;
-        bgmAudioEl.play().catch(() => {});
-      }
-    });
-
+    bgmAudioEl.loop = true;
+    bgmAudioEl.addEventListener('playing', () => setBgmStatus(true));
     bgmAudioEl.addEventListener('error', () => {
-      bgmIsPlaying = false;
+      if (bgmIsPlaying) setBgmStatus(false, '이 링크는 재생할 수 없어요. 유튜브 영상이나 mp3 파일 주소인지 확인해 주세요.');
     });
   }
   return bgmAudioEl;
 }
 
-function syncBgmEngine(forceReloadIframe = false) {
-  const bgm = ensureBgmState();
+/* ---------------- 유튜브 ---------------- */
+function loadBgmYtApi() {
+  if (window.YT?.Player) return Promise.resolve();
+  bgmYtApi ??= new Promise((resolve, reject) => {
+    window.onYouTubeIframeAPIReady = resolve;
+    const s = document.createElement('script');
+    s.src = 'https://www.youtube.com/iframe_api';
+    s.onerror = () => {
+      bgmYtApi = null;
+      s.remove();
+      reject(new Error('youtube api'));
+    };
+    document.head.appendChild(s);
+  });
+  return bgmYtApi;
+}
+
+const BGM_YT_ERRORS = {
+  2: '유튜브 주소가 올바르지 않아요.',
+  100: '삭제됐거나 비공개인 영상이에요.',
+  101: '유튜브 밖에서 재생이 막혀 있거나 삭제된 영상이에요. 같은 곡의 다른 영상 링크로 바꿔 주세요.',
+  150: '유튜브 밖에서 재생이 막혀 있거나 삭제된 영상이에요. 같은 곡의 다른 영상 링크로 바꿔 주세요.',
+  153: '유튜브가 이 페이지에서의 재생을 거절했어요. 브라우저의 광고 차단·보안 확장 프로그램을 확인해 주세요.'
+};
+
+// 자동으로 시작되지 않으면 작은 유튜브 화면을 꺼내 직접 누를 수 있게 한다
+function showBgmYt(on) {
+  document.getElementById('bgmEngineHost')?.classList.toggle('show', on);
+}
+
+function onBgmYtBlocked() {
+  clearTimeout(bgmYtWatch);
+  if (!bgmIsPlaying) return;
+  if (!bgmUserTouched()) {
+    waitBgmFirstGesture();
+    return;
+  }
+  setBgmStatus(false, '자동으로 시작되지 않았어요. 왼쪽 아래에 나온 작은 유튜브 창의 재생 버튼을 눌러 주세요.');
+  showBgmYt(true);
+}
+
+function startBgmYt() {
+  const yt = bgmYt;
+  const want = extractYouTubeId(getCurrentBgmTrack()?.url);
+  if (!yt?.ready || !want || !bgmIsPlaying) return;
+  yt.player.setVolume(ensureBgmState().volume);
+  if (yt.id !== want) {
+    yt.id = want;
+    yt.player.loadVideoById(want);
+  } else {
+    yt.player.playVideo();
+  }
+  clearTimeout(bgmYtWatch);
+  bgmYtWatch = setTimeout(() => {
+    if (![1, 3].includes(yt.player.getPlayerState())) onBgmYtBlocked();
+  }, 5000);
+}
+
+async function playBgmYt(id) {
+  if (bgmYt) return startBgmYt();
+  try {
+    await loadBgmYtApi();
+  } catch {
+    if (bgmIsPlaying) setBgmStatus(false, '유튜브에 연결하지 못했어요. 인터넷이나 광고 차단 프로그램을 확인해 주세요.');
+    return;
+  }
+  if (bgmYt) return startBgmYt();
   const host = document.getElementById('bgmEngineHost');
-  const track = getCurrentBgmTrack();
-  const vol = (bgm.volume ?? 65) / 100;
-  const audio = ensureBgmAudio();
-
-  audio.volume = Math.min(1, Math.max(0, vol));
-  audio.loop = true;
-
-  if (!track || !track.url || !bgmIsPlaying) {
-    audio.pause();
-    if (host) host.innerHTML = '';
-    return;
-  }
-
-  const ytId = extractYouTubeId(track.url);
-  if (ytId) {
-    audio.pause();
-    if (host) {
-      const existingIframe = host.querySelector('iframe');
-      const targetSrc = `https://www.youtube.com/embed/${ytId}?autoplay=1&loop=1&playlist=${ytId}&playsinline=1&rel=0`;
-      if (forceReloadIframe || !existingIframe || existingIframe.dataset.ytId !== ytId) {
-        host.innerHTML = `
-          <iframe
-            data-yt-id="${ytId}"
-            width="240"
-            height="140"
-            src="${targetSrc}"
-            title="BGM Player"
-            frameborder="0"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            referrerpolicy="strict-origin-when-cross-origin"
-          ></iframe>
-        `;
+  host.innerHTML = '<div></div>';
+  bgmYt = { ready: false, id, player: null };
+  bgmYt.player = new YT.Player(host.firstChild, {
+    width: 240,
+    height: 200,
+    videoId: id,
+    playerVars: { playsinline: 1, rel: 0 },
+    events: {
+      onReady: () => {
+        bgmYt.ready = true;
+        startBgmYt();
+      },
+      onStateChange: ({ data }) => {
+        if (data === 1) {
+          clearTimeout(bgmYtWatch);
+          bgmPendingAutoPlay = false;
+          showBgmYt(false);
+          setBgmStatus(true);
+        } else if (data === 0 && bgmIsPlaying) {
+          bgmYt.player.seekTo(0);
+          bgmYt.player.playVideo();
+        }
+      },
+      onAutoplayBlocked: onBgmYtBlocked,
+      onError: ({ data }) => {
+        clearTimeout(bgmYtWatch);
+        showBgmYt(false);
+        setBgmStatus(false, BGM_YT_ERRORS[data] || '유튜브 영상을 재생하지 못했어요. 다른 링크로 바꿔 보세요.');
       }
-    }
-    return;
-  }
-
-  if (host) host.innerHTML = '';
-  if (audio.src !== track.url) {
-    audio.src = track.url;
-    audio.load();
-  }
-
-  audio.play().then(() => {
-    bgmPendingAutoPlay = false;
-  }).catch((err) => {
-    if (err?.name === 'NotAllowedError') {
-      bgmPendingAutoPlay = true;
-      bindBgmFirstGesture();
-    } else {
-      bgmIsPlaying = false;
     }
   });
 }
 
-function bootstrapBgmAutoPlay() {
-  const track = getCurrentBgmTrack();
-  if (!track || !track.url) return;
+function stopBgmYt() {
+  clearTimeout(bgmYtWatch);
+  showBgmYt(false);
+  if (bgmYt?.ready) bgmYt.player.pauseVideo();
+}
 
-  bgmBootstrapped = true;
+/* ---------------- 공통 재생 ---------------- */
+function syncBgmEngine() {
+  const track = getCurrentBgmTrack();
+  const audio = ensureBgmAudio();
+  audio.volume = Math.min(1, Math.max(0, (ensureBgmState().volume ?? 65) / 100));
+
+  if (!track?.url || !bgmIsPlaying) {
+    audio.pause();
+    stopBgmYt();
+    return;
+  }
+
+  setBgmStatus(true);
   const ytId = extractYouTubeId(track.url);
   if (ytId) {
-    bgmPendingAutoPlay = true;
-    bgmIsPlaying = true;
-    syncBgmEngine(true);
-    bindBgmFirstGesture();
-  } else {
-    bgmIsPlaying = true;
-    syncBgmEngine();
+    audio.pause();
+    playBgmYt(ytId);
+    return;
   }
+
+  stopBgmYt();
+  if (audio.dataset.track !== track.url) {
+    audio.dataset.track = track.url;
+    audio.src = track.url;
+  } else if (audio.error) {
+    audio.load();
+  }
+  audio.play().catch((err) => {
+    if (err?.name === 'NotAllowedError' && bgmIsPlaying) waitBgmFirstGesture();
+  });
+}
+
+function bootstrapBgmAutoPlay() {
+  if (bgmBootstrapped || !getCurrentBgmTrack()?.url) return;
+  bgmBootstrapped = true;
+  if (bgmIsPlaying) return;
+  bgmIsPlaying = true;
+  syncBgmEngine();
 }
 
 window.addEventListener('DOMContentLoaded', () => {
@@ -187,8 +284,9 @@ window.toggleBgmPlay = () => {
   }
   bgmIsPlaying = !bgmIsPlaying;
   bgmPendingAutoPlay = false;
-  syncBgmEngine(bgmIsPlaying);
-  if (typeof renderAll === 'function') renderAll();
+  bgmNote = '';
+  syncBgmEngine();
+  paintBgm();
 };
 
 window.selectBgmTrack = async (id) => {
@@ -196,8 +294,9 @@ window.selectBgmTrack = async (id) => {
   bgm.currentTrackId = id;
   bgmIsPlaying = true;
   bgmPendingAutoPlay = false;
+  bgmNote = '';
+  syncBgmEngine();
   if (typeof saveState === 'function') await saveState();
-  syncBgmEngine(true);
   if (typeof renderAll === 'function') renderAll();
 };
 
@@ -207,8 +306,11 @@ window.prevBgmTrack = async () => {
   if (!arr.length) return;
   const idx = Math.max(0, arr.findIndex(t => t.id === bgm.currentTrackId));
   bgm.currentTrackId = arr[(idx - 1 + arr.length) % arr.length].id;
+  bgmIsPlaying = true;
+  bgmPendingAutoPlay = false;
+  bgmNote = '';
+  syncBgmEngine();
   if (typeof saveState === 'function') await saveState();
-  syncBgmEngine(true);
   if (typeof renderAll === 'function') renderAll();
 };
 
@@ -218,16 +320,20 @@ window.nextBgmTrack = async () => {
   if (!arr.length) return;
   const idx = Math.max(0, arr.findIndex(t => t.id === bgm.currentTrackId));
   bgm.currentTrackId = arr[(idx + 1) % arr.length].id;
+  bgmIsPlaying = true;
+  bgmPendingAutoPlay = false;
+  bgmNote = '';
+  syncBgmEngine();
   if (typeof saveState === 'function') await saveState();
-  syncBgmEngine(true);
   if (typeof renderAll === 'function') renderAll();
 };
 
 window.setBgmVolume = async (v) => {
   const bgm = ensureBgmState();
   bgm.volume = v;
+  ensureBgmAudio().volume = Math.min(1, Math.max(0, v / 100));
+  if (bgmYt?.ready) bgmYt.player.setVolume(v);
   if (typeof saveState === 'function') await saveState();
-  syncBgmEngine(false);
 };
 
 window.onBgmFilePick = async (input) => {
@@ -265,6 +371,7 @@ window.saveBgmTrack = async () => {
   const bgm = ensureBgmState();
   const url = (document.getElementById('bgm_url')?.value || '').trim();
   if (!url) return showToast('재생할 링크나 파일을 입력하세요.');
+  if (/youtu\.?be/i.test(url.slice(0, 60)) && !extractYouTubeId(url)) return showToast('유튜브 영상 하나의 링크를 넣어 주세요. (재생목록·채널 링크는 안 돼요)');
   const title = (document.getElementById('bgm_title')?.value || '').trim() || '제목 없는 BGM';
   const artist = (document.getElementById('bgm_artist')?.value || '').trim();
   const id = uid('bgm');
@@ -273,8 +380,9 @@ window.saveBgmTrack = async () => {
   bgm.currentTrackId = id;
   bgmIsPlaying = true;
   bgmPendingAutoPlay = false;
+  bgmNote = '';
+  syncBgmEngine();
   if (typeof saveState === 'function') await saveState();
-  syncBgmEngine(true);
   closeModal();
   if (typeof renderAll === 'function') renderAll();
   showToast('BGM이 추가되었습니다.');
@@ -289,6 +397,6 @@ window.deleteBgmTrack = async (id) => {
   }
   bgm.currentTrackId = bgm.tracks[0].id;
   if (typeof saveState === 'function') await saveState();
-  syncBgmEngine(false);
+  syncBgmEngine();
   if (typeof renderAll === 'function') renderAll();
 };
