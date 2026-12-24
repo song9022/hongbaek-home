@@ -91,5 +91,5 @@ PairSync.boot(() => {
 
   renderAll();
   renderLoginOverlay(false);
-  showEntryDoor();
+  scheduleBgmAutoPlayCheck();
 });

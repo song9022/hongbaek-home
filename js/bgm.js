@@ -4,7 +4,7 @@
 let bgmIsPlaying = false;        // 지금 재생 중(또는 사용자가 재생을 누른 상태)인가
 let bgmNote = '';                // 재생이 안 될 때 플레이리스트에 보여 줄 이유
 let bgmAudioEl = null;
-let bgmPendingAutoPlay = false;  // 브라우저가 막아서 첫 클릭을 기다리는 중인가
+let bgmPendingAutoPlay = false;  // 자동재생이 아직 안 돼서 첫 클릭을 기다리는 중인가
 let bgmAutoPlayBound = false;
 let bgmBootstrapped = false;
 let bgmAutoCheckTimer = null;
@@ -73,6 +73,7 @@ function paintBgm() {
     note.textContent = bgmNote;
     note.hidden = !bgmNote;
   }
+  if (!bgmPendingAutoPlay) document.getElementById('bgmHint')?.classList.remove('show');
 }
 
 function setBgmStatus(playing, note = '') {
@@ -81,14 +82,14 @@ function setBgmStatus(playing, note = '') {
   paintBgm();
 }
 
-// 브라우저는 페이지를 한 번 누르기 전에는 소리를 막는다 → 첫 클릭 때 이어서 재생
-function waitBgmFirstGesture() {
-  bgmPendingAutoPlay = true;
-  setBgmStatus(false);
+// 브라우저는 페이지를 한 번 누르기 전에는 소리를 막는다 → 화면 아무 곳이나 처음 누를 때 재생
+function bindBgmFirstGesture() {
   if (bgmAutoPlayBound) return;
   bgmAutoPlayBound = true;
   const resume = (e) => {
     if (!bgmPendingAutoPlay) return;
+    // 스크롤이나 Esc처럼 브라우저가 '누름'으로 치지 않는 동작은 넘긴다
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
     // 플레이리스트 버튼은 스스로 재생을 처리한다 (여기서도 켜면 켜지자마자 꺼진다)
     if (e.target.closest?.('#railBgmWidget')) return;
     if (!getCurrentBgmTrack()?.url) return;
@@ -96,8 +97,29 @@ function waitBgmFirstGesture() {
     bgmIsPlaying = true;
     syncBgmEngine();
   };
-  document.addEventListener('click', resume, true);
-  document.addEventListener('keydown', resume, true);
+  // 아이폰은 버튼이 아닌 곳을 누르면 click이 오지 않아서 touchend도 듣는다
+  for (const type of ['touchend', 'click', 'keydown']) document.addEventListener(type, resume, true);
+}
+
+function waitBgmFirstGesture() {
+  bgmPendingAutoPlay = true;
+  bindBgmFirstGesture();
+  setBgmStatus(false);
+  showBgmHint();
+}
+
+// 화면을 가리지 않는 작은 안내. 탭마다 한 번만 잠깐 보여 준다
+function showBgmHint() {
+  if (!getCurrentOwner() || sessionStorage.getItem('pairhome_bgm_hint')) return;
+  sessionStorage.setItem('pairhome_bgm_hint', '1');
+  const hint = document.createElement('div');
+  hint.id = 'bgmHint';
+  hint.className = 'bgm-hint show';
+  hint.setAttribute('role', 'status');
+  hint.textContent = '♪ 아무 곳이나 누르면 BGM이 나와요';
+  document.body.appendChild(hint);
+  setTimeout(() => hint.classList.remove('show'), 7000);
+  setTimeout(() => hint.remove(), 7500);
 }
 
 const bgmUserTouched = () => navigator.userActivation?.hasBeenActive ?? !bgmPendingAutoPlay;
@@ -107,7 +129,10 @@ function ensureBgmAudio() {
     bgmAudioEl = new Audio();
     bgmAudioEl.preload = 'auto';
     bgmAudioEl.loop = true;
-    bgmAudioEl.addEventListener('playing', () => setBgmStatus(true));
+    bgmAudioEl.addEventListener('playing', () => {
+      bgmPendingAutoPlay = false;
+      setBgmStatus(true);
+    });
     bgmAudioEl.addEventListener('error', () => {
       if (bgmIsPlaying) setBgmStatus(false, '이 링크는 재생할 수 없어요. 유튜브 영상이나 mp3 파일 주소인지 확인해 주세요.');
     });
@@ -260,8 +285,13 @@ function bootstrapBgmAutoPlay() {
   if (bgmBootstrapped || !getCurrentBgmTrack()?.url) return;
   bgmBootstrapped = true;
   if (bgmIsPlaying) return;
+  bgmPendingAutoPlay = true;
+  bindBgmFirstGesture();
   bgmIsPlaying = true;
   syncBgmEngine();
+  bgmSoundAllowed.then((ok) => {
+    if (!ok && bgmPendingAutoPlay && !bgmUserTouched()) waitBgmFirstGesture();
+  });
 }
 
 window.addEventListener('DOMContentLoaded', () => {
@@ -284,7 +314,8 @@ window.toggleBgmPlay = () => {
     openBgmAddModal();
     return;
   }
-  bgmIsPlaying = !bgmIsPlaying;
+  // 첫 클릭을 기다리는 중이면 이 클릭이 곧 재생이다
+  bgmIsPlaying = bgmPendingAutoPlay || !bgmIsPlaying;
   bgmPendingAutoPlay = false;
   bgmNote = '';
   syncBgmEngine();
@@ -356,8 +387,7 @@ const bgmVolumeLocked = (() => {
   return a.volume !== 0.5;
 })();
 
-/* ---------------- 입장 화면 ----------------
-   브라우저는 누르기 전에는 소리를 막으므로, 막혀 있을 때만 입장 버튼을 보여 주고 그 클릭으로 재생한다 */
+// 누르기 전에도 소리를 낼 수 있는 브라우저인가
 const bgmSoundAllowed = (async () => {
   try {
     const ctx = new AudioContext();
@@ -371,31 +401,6 @@ const bgmSoundAllowed = (async () => {
     return false;
   }
 })();
-
-window.showEntryDoor = async () => {
-  const wanted = () => getCurrentBgmTrack()?.url && getCurrentOwner() && !navigator.userActivation?.hasBeenActive;
-  if (!wanted() || sessionStorage.getItem('pairhome_entered')) return;
-  const door = document.createElement('button');
-  door.type = 'button';
-  door.id = 'entryDoor';
-  door.className = 'entry-door';
-  door.innerHTML = `
-    <strong>${esc(state.pair.pairName)}</strong>
-    <span class="entry-door-song">♪ ${esc(getCurrentBgmTrack().title)}</span>
-    <span class="entry-door-go">입장하기</span>`;
-  door.onclick = () => {
-    sessionStorage.setItem('pairhome_entered', '1');
-    bgmBootstrapped = true;
-    bgmPendingAutoPlay = false;
-    bgmIsPlaying = true;
-    syncBgmEngine();
-    door.classList.add('leaving');
-    setTimeout(() => door.remove(), 450);
-  };
-  document.body.appendChild(door);
-  door.focus({ preventScroll: true });
-  if (await bgmSoundAllowed) door.remove();
-};
 
 window.onBgmFilePick = async (input) => {
   const file = input?.files?.[0];
