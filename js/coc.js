@@ -484,21 +484,16 @@ window.saveCocRoomBgm = async () => {
   else renderAll();
 };
 
-window.playCocRoomBgmNow = async () => {
+window.playCocRoomBgmNow = () => {
   const room = getActiveCocRoom();
   if (!room.bgmUrl) return;
-  const id = uid('bgm');
-  state.bgm.tracks.push({
-    id,
-    title: room.bgmTitle || `${room.title} BGM`,
-    artist: 'CoC 세션',
-    url: room.bgmUrl
-  });
-  state.bgm.currentTrackId = id;
-  bgmIsPlaying = true;
-  bgmPendingAutoPlay = false;
-  syncBgmEngine();
-  await saveState();
+  // 이미 플레이리스트에 있는 곡이면 또 넣지 않는다
+  let track = state.bgm.tracks.find(t => t.url === room.bgmUrl);
+  if (!track) {
+    track = { id: uid('bgm'), title: room.bgmTitle || `${room.title} BGM`, artist: 'CoC 세션', url: room.bgmUrl };
+    state.bgm.tracks.push(track);
+  }
+  selectBgmTrack(track.id);
   renderAll();
   showToast('세션 BGM이 재생됩니다.');
 };

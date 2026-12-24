@@ -1,5 +1,5 @@
 /* ==========================================================================
-   BGM 플레이어 (YouTube 링크 / 오디오 파일·URL 재생 & 자동재생 + 기본 루프)
+   BGM 플레이어 (YouTube 링크 / 오디오 파일·URL 재생 & 자동재생 + 순서대로/랜덤 재생)
    ========================================================================== */
 let bgmIsPlaying = false;        // 지금 재생 중(또는 사용자가 재생을 누른 상태)인가
 let bgmNote = '';                // 재생이 안 될 때 플레이리스트에 보여 줄 이유
@@ -11,6 +11,11 @@ let bgmAutoCheckTimer = null;
 let bgmYt = null;                // 유튜브 플레이어 { player, ready, id }
 let bgmYtApi = null;
 let bgmYtWatch = null;
+let bgmShuffle = localStorage.getItem('pairhome_bgm_shuffle') === '1'; // 랜덤 재생 (이 기기에서만)
+let bgmShuffleQueue = [];        // 랜덤 재생에서 아직 안 나온 곡
+const bgmHistory = [];           // 랜덤 재생에서 '이전 곡'으로 돌아가기 위한 기록
+const bgmFailed = new Set();     // 재생할 수 없어서 건너뛸 곡
+let bgmPickedByUser = false;     // 지금 곡을 직접 골랐나 (고른 곡이 안 되면 넘기지 않고 이유를 보여 준다)
 
 function ensureBgmState() {
   if (typeof state === 'undefined' || !state || typeof state !== 'object') {
@@ -25,9 +30,6 @@ function ensureBgmState() {
   if (typeof state.bgm.volume !== 'number') {
     state.bgm.volume = 65;
   }
-  // 항상 기본 루프 상태 유지
-  state.bgm.loop = true;
-
   if (!state.bgm.currentTrackId && state.bgm.tracks.length > 0) {
     state.bgm.currentTrackId = state.bgm.tracks[0].id;
   }
@@ -64,10 +66,20 @@ function getCurrentBgmTrack() {
   return picked;
 }
 
-// 화면 전체를 다시 그리지 않고 재생 버튼과 안내만 고친다
+const bgmTrackTitle = (t) => t?.title || '재생할 곡 없음';
+const bgmTrackSub = (t) => t?.artist || (t?.url ? 'BGM Track' : '링크를 추가해 주세요');
+
+// 화면 전체를 다시 그리지 않고 곡 이름과 재생 버튼, 안내만 고친다
 function paintBgm() {
   const btn = document.querySelector('.rail-bgm-play');
   if (btn) btn.textContent = bgmIsPlaying ? '⏸' : '▶';
+  const track = getCurrentBgmTrack();
+  const title = document.querySelector('.rail-bgm-title');
+  if (title) {
+    title.textContent = bgmTrackTitle(track);
+    document.querySelector('.rail-bgm-sub').textContent = bgmTrackSub(track);
+  }
+  for (const el of document.querySelectorAll('.bgm-track-item')) el.classList.toggle('active', el.dataset.id === track?.id);
   const note = document.getElementById('railBgmNote');
   if (note) {
     note.textContent = bgmNote;
@@ -128,13 +140,13 @@ function ensureBgmAudio() {
   if (!bgmAudioEl) {
     bgmAudioEl = new Audio();
     bgmAudioEl.preload = 'auto';
-    bgmAudioEl.loop = true;
+    bgmAudioEl.addEventListener('ended', onBgmEnded);
     bgmAudioEl.addEventListener('playing', () => {
       bgmPendingAutoPlay = false;
       setBgmStatus(true);
     });
     bgmAudioEl.addEventListener('error', () => {
-      if (bgmIsPlaying) setBgmStatus(false, '이 링크는 재생할 수 없어요. 유튜브 영상이나 mp3 파일 주소인지 확인해 주세요.');
+      if (bgmIsPlaying) onBgmError('이 링크는 재생할 수 없어요. 유튜브 영상이나 mp3 파일 주소인지 확인해 주세요.');
     });
   }
   return bgmAudioEl;
@@ -229,15 +241,14 @@ async function playBgmYt(id) {
           showBgmYt(false);
           setBgmStatus(true);
         } else if (data === 0 && bgmIsPlaying) {
-          bgmYt.player.seekTo(0);
-          bgmYt.player.playVideo();
+          onBgmEnded();
         }
       },
       onAutoplayBlocked: onBgmYtBlocked,
       onError: ({ data }) => {
         clearTimeout(bgmYtWatch);
         showBgmYt(false);
-        setBgmStatus(false, BGM_YT_ERRORS[data] || '유튜브 영상을 재생하지 못했어요. 다른 링크로 바꿔 보세요.');
+        onBgmError(BGM_YT_ERRORS[data] || '유튜브 영상을 재생하지 못했어요. 다른 링크로 바꿔 보세요.');
       }
     }
   });
@@ -247,6 +258,67 @@ function stopBgmYt() {
   clearTimeout(bgmYtWatch);
   showBgmYt(false);
   if (bgmYt?.ready) bgmYt.player.pauseVideo();
+}
+
+/* ---------------- 다음 곡 고르기 ---------------- */
+const bgmPlayable = () => ensureBgmState().tracks.filter(t => t.url?.trim() && !bgmFailed.has(t.id));
+
+function pickNextBgm() {
+  const { tracks, currentTrackId } = ensureBgmState();
+  const list = bgmPlayable();
+  if (bgmShuffle) {
+    // 한 바퀴 도는 동안 같은 곡이 또 나오지 않게 한다
+    const left = () => bgmShuffleQueue.map(id => list.find(t => t.id === id)).filter(t => t && t.id !== currentTrackId);
+    if (!left().length) {
+      bgmShuffleQueue = list.map(t => t.id);
+      for (let i = bgmShuffleQueue.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [bgmShuffleQueue[i], bgmShuffleQueue[j]] = [bgmShuffleQueue[j], bgmShuffleQueue[i]];
+      }
+    }
+    return left()[0] || list[0];
+  }
+  const at = tracks.findIndex(t => t.id === currentTrackId);
+  return [...tracks.slice(at + 1), ...tracks.slice(0, at + 1)].find(t => list.includes(t));
+}
+
+function playBgmTrack(track, { byUser = false, back = false } = {}) {
+  const bgm = ensureBgmState();
+  if (track.id !== bgm.currentTrackId) {
+    if (!back) bgmHistory.push(bgm.currentTrackId);
+    if (bgmHistory.length > 50) bgmHistory.shift();
+    // 전에 듣다 만 곡도 처음부터 튼다
+    if (bgmYt) bgmYt.id = '';
+    ensureBgmAudio().dataset.track = '';
+  }
+  bgm.currentTrackId = track.id;
+  bgmShuffleQueue = bgmShuffleQueue.filter(id => id !== track.id);
+  bgmPickedByUser = byUser;
+  bgmIsPlaying = true;
+  bgmPendingAutoPlay = false;
+  bgmNote = '';
+  syncBgmEngine();
+  paintBgm();
+  saveState();
+}
+
+function onBgmEnded() {
+  if (!bgmIsPlaying) return;
+  const next = pickNextBgm();
+  if (!next) return setBgmStatus(false);
+  // 곡이 하나뿐이면 그 곡을 반복한다
+  if (next.id === getCurrentBgmTrack()?.id && bgmYt?.ready && extractYouTubeId(next.url)) bgmYt.player.seekTo(0);
+  playBgmTrack(next);
+}
+
+// 자동으로 넘어온 곡이 안 나오면 음악이 끊기지 않게 다음 곡으로 넘긴다
+function onBgmError(reason) {
+  const track = getCurrentBgmTrack();
+  if (track) bgmFailed.add(track.id);
+  const next = bgmIsPlaying && !bgmPickedByUser && pickNextBgm();
+  if (!next) return setBgmStatus(false, reason);
+  showToast(`'${track.title}' 곡은 재생할 수 없어서 다음 곡으로 넘어갔어요.`);
+  playBgmTrack(next);
 }
 
 /* ---------------- 공통 재생 ---------------- */
@@ -318,47 +390,44 @@ window.toggleBgmPlay = () => {
   bgmIsPlaying = bgmPendingAutoPlay || !bgmIsPlaying;
   bgmPendingAutoPlay = false;
   bgmNote = '';
+  bgmFailed.clear();
+  bgmPickedByUser = true;
   syncBgmEngine();
   paintBgm();
 };
 
-window.selectBgmTrack = async (id) => {
-  const bgm = ensureBgmState();
-  bgm.currentTrackId = id;
-  bgmIsPlaying = true;
-  bgmPendingAutoPlay = false;
-  bgmNote = '';
-  syncBgmEngine();
-  if (typeof saveState === 'function') await saveState();
-  if (typeof renderAll === 'function') renderAll();
+window.selectBgmTrack = (id) => {
+  const track = ensureBgmState().tracks.find(t => t.id === id);
+  if (!track) return;
+  bgmFailed.delete(id);
+  playBgmTrack(track, { byUser: true });
 };
 
-window.prevBgmTrack = async () => {
-  const bgm = ensureBgmState();
-  const arr = bgm.tracks;
-  if (!arr.length) return;
-  const idx = Math.max(0, arr.findIndex(t => t.id === bgm.currentTrackId));
-  bgm.currentTrackId = arr[(idx - 1 + arr.length) % arr.length].id;
-  bgmIsPlaying = true;
-  bgmPendingAutoPlay = false;
-  bgmNote = '';
-  syncBgmEngine();
-  if (typeof saveState === 'function') await saveState();
-  if (typeof renderAll === 'function') renderAll();
+window.prevBgmTrack = () => {
+  const { tracks, currentTrackId } = ensureBgmState();
+  const list = bgmPlayable();
+  let prev;
+  while (bgmShuffle && bgmHistory.length && !prev) {
+    const id = bgmHistory.pop();
+    prev = list.find(t => t.id === id && id !== currentTrackId);
+  }
+  const at = tracks.findIndex(t => t.id === currentTrackId);
+  prev ||= [...tracks.slice(at), ...tracks.slice(0, Math.max(0, at))].reverse().find(t => list.includes(t));
+  if (prev) playBgmTrack(prev, { byUser: true, back: true });
 };
 
-window.nextBgmTrack = async () => {
-  const bgm = ensureBgmState();
-  const arr = bgm.tracks;
-  if (!arr.length) return;
-  const idx = Math.max(0, arr.findIndex(t => t.id === bgm.currentTrackId));
-  bgm.currentTrackId = arr[(idx + 1) % arr.length].id;
-  bgmIsPlaying = true;
-  bgmPendingAutoPlay = false;
-  bgmNote = '';
-  syncBgmEngine();
-  if (typeof saveState === 'function') await saveState();
-  if (typeof renderAll === 'function') renderAll();
+window.nextBgmTrack = () => {
+  const next = pickNextBgm();
+  if (next) playBgmTrack(next);
+};
+
+window.toggleBgmShuffle = () => {
+  bgmShuffle = !bgmShuffle;
+  bgmShuffleQueue = [];
+  bgmHistory.length = 0;
+  localStorage.setItem('pairhome_bgm_shuffle', bgmShuffle ? '1' : '0');
+  document.querySelector('.rail-bgm-shuffle')?.setAttribute('aria-pressed', bgmShuffle);
+  showToast(bgmShuffle ? '랜덤으로 재생해요.' : '목록 순서대로 재생해요.');
 };
 
 let bgmVolumeSave = null;
@@ -443,12 +512,7 @@ window.saveBgmTrack = async () => {
   const id = uid('bgm');
   bgm.tracks = bgm.tracks.filter(t => t.url && t.url.trim());
   bgm.tracks.push({ id, title, artist, url });
-  bgm.currentTrackId = id;
-  bgmIsPlaying = true;
-  bgmPendingAutoPlay = false;
-  bgmNote = '';
-  syncBgmEngine();
-  if (typeof saveState === 'function') await saveState();
+  playBgmTrack(bgm.tracks.at(-1), { byUser: true });
   closeModal();
   if (typeof renderAll === 'function') renderAll();
   showToast('BGM이 추가되었습니다.');
@@ -458,12 +522,14 @@ window.deleteBgmTrack = async (id) => {
   const bgm = ensureBgmState();
   const track = bgm.tracks.find(t => t.id === id);
   if (!track || !confirm(`'${track.title}' 곡을 목록에서 뺄까요?`)) return;
+  // 듣던 곡을 빼면 다음 곡으로, 다른 곡을 빼면 듣던 곡 그대로
+  const next = id === bgm.currentTrackId ? pickNextBgm() : getCurrentBgmTrack();
   bgm.tracks = bgm.tracks.filter(t => t.id !== id);
   if (!bgm.tracks.length) {
     bgm.tracks.push({ id: 'bgm_1', title: 'YouTube 또는 MP3 링크를 추가해 보세요', artist: '', url: '' });
     bgmIsPlaying = false;
   }
-  bgm.currentTrackId = bgm.tracks[0].id;
+  bgm.currentTrackId = (bgm.tracks.find(t => t.id === next?.id) || bgm.tracks[0]).id;
   if (typeof saveState === 'function') await saveState();
   syncBgmEngine();
   if (typeof renderAll === 'function') renderAll();

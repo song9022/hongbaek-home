@@ -81,7 +81,6 @@ window.selectMiniCalDate = (ymd) => {
 
 function renderRailBgm() {
   const bgm = ensureBgmState();
-  bgm.loop = true;
   const track = getCurrentBgmTrack();
   const tracks = bgm.tracks || [];
 
@@ -96,16 +95,20 @@ function renderRailBgm() {
         <button class="btn btn-sm" onclick="openBgmAddModal()">+ ADD</button>
       </div>
 
-      <div class="rail-bgm-title">${esc(track?.title || '재생할 곡 없음')}</div>
-      <div class="rail-bgm-sub">${esc(track?.artist || (track?.url ? 'BGM Track' : '링크를 추가해 주세요'))}</div>
+      <div class="rail-bgm-title">${esc(bgmTrackTitle(track))}</div>
+      <div class="rail-bgm-sub">${esc(bgmTrackSub(track))}</div>
       <p class="rail-bgm-note" id="railBgmNote" role="status"${bgmNote ? '' : ' hidden'}>${esc(bgmNote)}</p>
 
       <div class="rail-bgm-bar" style="justify-content:center;gap:14px;margin:14px 0 22px;">
+        <button class="rail-bgm-shuffle" onclick="toggleBgmShuffle()" aria-pressed="${bgmShuffle}" aria-label="랜덤 재생" title="랜덤 재생">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+        </button>
         <button class="btn btn-sm" onclick="prevBgmTrack()" title="이전 곡">⏮</button>
         <button class="rail-bgm-play" onclick="toggleBgmPlay()" title="재생/일시정지">
           ${bgmIsPlaying ? '⏸' : '▶'}
         </button>
         <button class="btn btn-sm" onclick="nextBgmTrack()" title="다음 곡">⏭</button>
+        <span class="rail-bgm-gap" aria-hidden="true"></span>
       </div>
 
       <div class="rail-volume">
@@ -126,7 +129,7 @@ function renderRailBgm() {
 
       <div class="bgm-track-list" style="margin-top:0;">
         ${tracks.map(t => `
-          <div class="bgm-track-item ${t.id === track?.id ? 'active' : ''}" onclick="selectBgmTrack('${t.id}')">
+          <div class="bgm-track-item ${t.id === track?.id ? 'active' : ''}" data-id="${t.id}" onclick="selectBgmTrack('${t.id}')">
             <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">♪ ${esc(t.title)}</span>
             ${tracks.length > 1 ? `<span onclick="event.stopPropagation();deleteBgmTrack('${t.id}')" style="color:var(--text-muted);">✕</span>` : ''}
           </div>
