@@ -118,8 +118,8 @@ function showBgmHint() {
   hint.setAttribute('role', 'status');
   hint.textContent = '♪ 아무 곳이나 누르면 BGM이 나와요';
   document.body.appendChild(hint);
-  setTimeout(() => hint.classList.remove('show'), 7000);
-  setTimeout(() => hint.remove(), 7500);
+  setTimeout(() => hint.classList.remove('show'), 1000);
+  setTimeout(() => hint.remove(), 1500);
 }
 
 const bgmUserTouched = () => navigator.userActivation?.hasBeenActive ?? !bgmPendingAutoPlay;
