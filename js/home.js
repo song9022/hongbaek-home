@@ -108,17 +108,20 @@ function renderRailBgm() {
         <button class="btn btn-sm" onclick="nextBgmTrack()" title="다음 곡">⏭</button>
       </div>
 
-      <div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;font-family:var(--font-ui);font-size:0.72rem;color:var(--text-sub);margin-bottom:22px;">
+      <div class="rail-volume">
         <span>VOL</span>
+        ${bgmVolumeLocked ? '<span>기기의 음량 버튼으로 조절해 주세요</span>' : `
         <input
           type="range"
+          id="railBgmVolume"
+          aria-label="BGM 음량"
           min="0"
           max="100"
           value="${bgm.volume ?? 65}"
+          style="--vol:${bgm.volume ?? 65}%"
           oninput="setBgmVolume(+this.value)"
-          style="width:76px;flex:none;"
         />
-        <span style="min-width:30px;text-align:right;">${bgm.volume ?? 65}%</span>
+        <span class="rail-volume-num">${bgm.volume ?? 65}%</span>`}
       </div>
 
       <div class="bgm-track-list" style="margin-top:0;">

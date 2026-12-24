@@ -2998,3 +2998,23 @@ body.theme-night .pf-avatar { --pf-ring: #2b2550; }
   .main-card:has(.chat-layout) .site-header { padding: 4px 8px; margin-bottom: 8px; }
   .chat-layout .chat-composer .textarea { height: 46px; }
 }
+
+/* BGM 음량: 보이는 선은 얇게, 누를 수 있는 영역은 넓게 */
+.rail-volume { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-bottom: 14px; font-family: var(--font-ui); font-size: 0.72rem; color: var(--text-sub); }
+.rail-volume-num { min-width: 32px; text-align: right; }
+.home-right-rail #railBgmVolume { flex: none; width: 130px; height: 32px !important; min-height: 32px !important; max-height: 32px !important; border: 0; background: none !important; touch-action: none; }
+.home-right-rail #railBgmVolume::-webkit-slider-runnable-track { height: 6px !important; background: linear-gradient(90deg, var(--accent) var(--vol), var(--accent-soft) var(--vol)); }
+.home-right-rail #railBgmVolume::-webkit-slider-thumb { width: 18px !important; height: 18px !important; margin-top: -6px; }
+.home-right-rail #railBgmVolume::-moz-range-track { height: 6px; border-radius: 999px; background: var(--accent-soft); }
+.home-right-rail #railBgmVolume::-moz-range-progress { height: 6px; border-radius: 999px; background: var(--accent); }
+.home-right-rail #railBgmVolume::-moz-range-thumb { width: 14px; height: 14px; border: 2px solid #fff; border-radius: 50%; background: var(--accent); }
+.home-right-rail #railBgmVolume:focus-visible { outline: 2px solid var(--accent) !important; outline-offset: 2px; }
+
+/* 입장 화면 */
+.entry-door { position: fixed; inset: 0; z-index: 590; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 24px; border: 0; background: rgba(250, 244, 255, 0.72); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); color: var(--text-main); font-family: var(--font-main); text-align: center; cursor: pointer; transition: opacity 0.45s ease; }
+body.theme-night .entry-door { background: rgba(18, 15, 36, 0.76); }
+.entry-door:focus { outline: none; }
+.entry-door.leaving { opacity: 0; pointer-events: none; }
+.entry-door strong { max-width: 100%; font-size: clamp(2rem, 7vw, 3rem); line-height: 1.3; overflow-wrap: anywhere; }
+.entry-door-song { max-width: min(420px, 100%); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-ui); font-size: 0.88rem; color: var(--text-sub); }
+.entry-door-go { margin-top: 16px; padding: 13px 38px; border-radius: 999px; background: var(--accent-grad); color: #fff; font-family: var(--font-ui); font-size: 0.98rem; font-weight: 700; box-shadow: 0 10px 26px rgba(124, 108, 192, 0.3); }

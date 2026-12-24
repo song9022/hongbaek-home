@@ -160,7 +160,9 @@ function startBgmYt() {
   const yt = bgmYt;
   const want = extractYouTubeId(getCurrentBgmTrack()?.url);
   if (!yt?.ready || !want || !bgmIsPlaying) return;
-  yt.player.setVolume(ensureBgmState().volume);
+  const vol = ensureBgmState().volume;
+  if (vol > 0) yt.player.unMute();
+  yt.player.setVolume(vol);
   if (yt.id !== want) {
     yt.id = want;
     yt.player.loadVideoById(want);
@@ -328,12 +330,71 @@ window.nextBgmTrack = async () => {
   if (typeof renderAll === 'function') renderAll();
 };
 
-window.setBgmVolume = async (v) => {
+let bgmVolumeSave = null;
+window.setBgmVolume = (v) => {
   const bgm = ensureBgmState();
   bgm.volume = v;
   ensureBgmAudio().volume = Math.min(1, Math.max(0, v / 100));
-  if (bgmYt?.ready) bgmYt.player.setVolume(v);
-  if (typeof saveState === 'function') await saveState();
+  if (bgmYt?.ready) {
+    if (v > 0) bgmYt.player.unMute();
+    bgmYt.player.setVolume(v);
+  }
+  const bar = document.getElementById('railBgmVolume');
+  if (bar) {
+    bar.style.setProperty('--vol', `${v}%`);
+    bar.nextElementSibling.textContent = `${v}%`;
+  }
+  // 끄는 동안 계속 저장하지 않고 멈췄을 때 한 번만
+  clearTimeout(bgmVolumeSave);
+  bgmVolumeSave = setTimeout(() => saveState(), 400);
+};
+
+// 아이폰·아이패드는 웹페이지가 음량을 바꿀 수 없다
+const bgmVolumeLocked = (() => {
+  const a = new Audio();
+  a.volume = 0.5;
+  return a.volume !== 0.5;
+})();
+
+/* ---------------- 입장 화면 ----------------
+   브라우저는 누르기 전에는 소리를 막으므로, 막혀 있을 때만 입장 버튼을 보여 주고 그 클릭으로 재생한다 */
+const bgmSoundAllowed = (async () => {
+  try {
+    const ctx = new AudioContext();
+    if (ctx.state !== 'running') {
+      await Promise.race([new Promise(r => { ctx.onstatechange = r; }), new Promise(r => setTimeout(r, 250))]);
+    }
+    const ok = ctx.state === 'running';
+    ctx.close();
+    return ok;
+  } catch {
+    return false;
+  }
+})();
+
+window.showEntryDoor = async () => {
+  const wanted = () => getCurrentBgmTrack()?.url && getCurrentOwner() && !navigator.userActivation?.hasBeenActive;
+  if (!wanted() || sessionStorage.getItem('pairhome_entered')) return;
+  const door = document.createElement('button');
+  door.type = 'button';
+  door.id = 'entryDoor';
+  door.className = 'entry-door';
+  door.innerHTML = `
+    <strong>${esc(state.pair.pairName)}</strong>
+    <span class="entry-door-song">♪ ${esc(getCurrentBgmTrack().title)}</span>
+    <span class="entry-door-go">입장하기</span>`;
+  door.onclick = () => {
+    sessionStorage.setItem('pairhome_entered', '1');
+    bgmBootstrapped = true;
+    bgmPendingAutoPlay = false;
+    bgmIsPlaying = true;
+    syncBgmEngine();
+    door.classList.add('leaving');
+    setTimeout(() => door.remove(), 450);
+  };
+  document.body.appendChild(door);
+  door.focus({ preventScroll: true });
+  if (await bgmSoundAllowed) door.remove();
 };
 
 window.onBgmFilePick = async (input) => {
